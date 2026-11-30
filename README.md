@@ -13,7 +13,24 @@ apps/
   api/   NestJS + Prisma (prisma/schema.prisma, seed, modules catalogue/commandes/auth/admin)
   web/   Next.js (pages publiques + /admin)
 ```
+# MedStore
 
+**MedStore** est une application e-commerce conçue pour simplifier l'achat et la gestion des équipements et matériels médicaux.
+
+La plateforme s'adresse aussi bien aux professionnels de santé qu'aux particuliers. Elle propose une expérience d'achat intuitive permettant de découvrir les produits disponibles, consulter leurs caractéristiques, ajouter des articles au panier et passer des commandes.
+
+MedStore comprend également un espace d'administration permettant de gérer le catalogue, les catégories, les stocks et les commandes.
+
+**L'objectif du projet :** proposer une solution numérique moderne, accessible et pratique pour faciliter la commercialisation des équipements médicaux.
+
+### Fonctionnalités principales
+- Consultation et recherche de produits médicaux.
+- Filtrage et tri du catalogue.
+- Consultation des fiches produits.
+- Gestion du panier et validation des commandes.
+- Gestion des produits, catégories et stocks.
+- Administration et suivi des commandes.
+- Notifications par e-mail.
 ## Démarrage
 
 Prérequis : Node 22+, Docker (pour PostgreSQL).

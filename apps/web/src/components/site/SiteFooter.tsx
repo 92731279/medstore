@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { Logo } from "./Logo";
+import { site } from "@/lib/site";
+import type { Category } from "@/lib/types";
+
+export function SiteFooter({ categories }: { categories: Category[] }) {
+  return (
+    <footer id="contact" className="mt-24 border-t border-border bg-card">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <Logo />
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Équipement médical et fournitures de santé, pour les professionnels comme pour les particuliers.</p>
+        </div>
+        <div>
+          <h3 className="text-sm font-bold">Catégories</h3>
+          <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+            {categories.map((c) => <li key={c.slug}><Link href={`/produits?category=${c.slug}`} className="hover:text-primary">{c.name}</Link></li>)}
+          </ul>
+        </div>
+        <div>
+          <h3 className="text-sm font-bold">Liens utiles</h3>
+          <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+            <li><Link href="/produits" className="hover:text-primary">Catalogue</Link></li>
+            <li><Link href="/panier" className="hover:text-primary">Mon panier</Link></li>
+            <li><Link href="/admin" className="hover:text-primary">Espace administrateur</Link></li>
+            <li><Link href="/livraison" className="hover:text-primary">Livraison &amp; retrait</Link></li>
+            <li><Link href="/conditions-generales-de-vente" className="hover:text-primary">Conditions générales de vente</Link></li>
+            <li><Link href="/mentions-legales" className="hover:text-primary">Mentions légales</Link></li>
+            <li><Link href="/confidentialite" className="hover:text-primary">Confidentialité &amp; cookies</Link></li>
+            <li><Link href="/contact" className="hover:text-primary">Nous contacter</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h3 className="text-sm font-bold">Contact</h3>
+          <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
+            <li className="flex gap-2"><MapPin className="size-4 shrink-0 text-accent" />{site.address}</li>
+            <li className="flex gap-2"><Phone className="size-4 shrink-0 text-accent" />{site.phone}</li>
+            <li className="flex gap-2"><Mail className="size-4 shrink-0 text-accent" />{site.email}</li>
+          </ul>
+        </div>
+      </div>
+      <p className="border-t border-border py-5 text-center text-xs text-muted-foreground">© {new Date().getFullYear()} {site.name}. Site de démonstration.</p>
+    </footer>
+  );
+}

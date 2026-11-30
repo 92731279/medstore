@@ -1,0 +1,249 @@
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import type { OrderStatus, Prisma } from "../generated/prisma/client";
+import { PrismaService } from "../prisma/prisma.service";
+import { MailService } from "../mail/mail.service";
+import { orderInclude, productInclude, toAdminProductDto, toOrderDto } from "../common/serializers";
+import { stockFromQuantity } from "../common/stock";
+import { slugify } from "../common/slug";
+import { removeUpload } from "../common/uploads";
+import type { CreateCategoryDto, CreateProductDto, SpecDto, UpdateCategoryDto, UpdateProductDto } from "./dto";
+
+const PLACEHOLDER = "/placeholder.svg";
+const toSpecs = (specs: SpecDto[]) => specs.map((s) => [s.label.trim(), s.value.trim()]);
+const money = (n: number) => n.toFixed(3);
+const isUniqueViolation = (e: unknown) => (e as { code?: string }).code === "P2002";
+
+@Injectable()
+export class AdminService {
+  constructor(private readonly prisma: PrismaService, private readonly mail: MailService) {}
+
+  async stats() {
+    const [total, pending, delivered, revenue, products] = await Promise.all([
+      this.prisma.order.count(),
+      this.prisma.order.count({ where: { status: { in: ["PENDING", "PREPARING"] } } }),
+      this.prisma.order.count({ where: { status: "DELIVERED" } }),
+      this.prisma.order.aggregate({ _sum: { total: true }, where: { status: { not: "CANCELLED" } } }),
+      this.prisma.product.count({ where: { isActive: true } }),
+    ]);
+    return { orders: total, pending, delivered, revenue: Number(revenue._sum.total ?? 0), products };
+  }
+
+  async orders(status?: OrderStatus) {
+    const rows = await this.prisma.order.findMany({
+      where: status ? { status } : undefined,
+      include: orderInclude,
+      orderBy: { createdAt: "desc" },
+      take: 200,
+    });
+    return rows.map(toOrderDto);
+  }
+
+  /** Cancelling an order puts its units back in stock; reopening it takes them out again. */
+  async setOrderStatus(number: string, status: OrderStatus) {
+    const current = await this.prisma.order.findUnique({ where: { number }, include: orderInclude });
+    if (!current) throw new NotFoundException("Commande introuvable");
+
+    const o = await this.prisma.$transaction(async (tx) => {
+      const wasCancelled = current.status === "CANCELLED";
+      const nowCancelled = status === "CANCELLED";
+      if (wasCancelled !== nowCancelled) {
+        for (const item of current.items) {
+          if (!item.productId || item.deducted <= 0) continue;
+          const p = await tx.product.findUnique({ where: { id: item.productId }, select: { quantity: true } });
+          if (!p) continue;
+          const quantity = Math.max(0, p.quantity + (nowCancelled ? item.deducted : -item.deducted));
+          await tx.product.update({ where: { id: item.productId }, data: { quantity, stock: stockFromQuantity(quantity) } });
+        }
+      }
+      return tx.order.update({ where: { number }, data: { status }, include: orderInclude });
+    });
+    const dto = toOrderDto(o);
+    if (current.status !== status) this.mail.orderStatusChanged(dto);
+    return dto;
+  }
+
+  // ---- Products -------------------------------------------------------------------------------
+
+  async products() {
+    const rows = await this.prisma.product.findMany({ include: productInclude, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] });
+    return rows.map(toAdminProductDto);
+  }
+
+  async product(id: string) {
+    const p = await this.prisma.product.findUnique({ where: { id }, include: productInclude });
+    if (!p) throw new NotFoundException("Produit introuvable");
+    return toAdminProductDto(p);
+  }
+
+  private async uniqueSlug(base: string, ignoreId?: string) {
+    const root = slugify(base) || "produit";
+    for (let i = 1; i < 100; i++) {
+      const slug = i === 1 ? root : `${root}-${i}`;
+      const taken = await this.prisma.product.findFirst({ where: { slug, ...(ignoreId && { id: { not: ignoreId } }) }, select: { id: true } });
+      if (!taken) return slug;
+    }
+    throw new ConflictException("Impossible de générer une adresse unique");
+  }
+
+  /** Auto references are built from the slug, so two similar names can collide: add a suffix until free. */
+  private async uniqueReference(base: string) {
+    for (let i = 1; i < 100; i++) {
+      const reference = i === 1 ? base : `${base}-${i}`;
+      if (!(await this.prisma.product.findUnique({ where: { reference }, select: { id: true } }))) return reference;
+    }
+    throw new ConflictException("Impossible de générer une référence unique");
+  }
+
+  private async assertCategory(id: number) {
+    const c = await this.prisma.category.findUnique({ where: { id }, select: { id: true } });
+    if (!c) throw new BadRequestException("Catégorie introuvable");
+  }
+
+  async createProduct(dto: CreateProductDto) {
+    await this.assertCategory(dto.categoryId);
+    const slug = dto.slug ?? (await this.uniqueSlug(dto.name));
+    if (dto.slug && (await this.prisma.product.findUnique({ where: { slug }, select: { id: true } }))) {
+      throw new ConflictException("Cette adresse (slug) est déjà utilisée par un autre produit");
+    }
+    const reference = dto.reference?.trim() || (await this.uniqueReference(`MS-${slug.toUpperCase().slice(0, 10)}`));
+    const last = await this.prisma.product.aggregate({ _max: { sortOrder: true } });
+    try {
+      const p = await this.prisma.product.create({
+        data: {
+          slug,
+          reference,
+          name: dto.name.trim(),
+          brand: dto.brand.trim(),
+          short: dto.short.trim(),
+          description: dto.description.trim(),
+          price: money(dto.price),
+          oldPrice: dto.oldPrice == null ? null : money(dto.oldPrice),
+          image: dto.image ?? PLACEHOLDER,
+          quantity: dto.quantity,
+          stock: stockFromQuantity(dto.quantity),
+          featured: dto.featured ?? false,
+          isActive: dto.isActive ?? true,
+          sortOrder: (last._max.sortOrder ?? 0) + 1,
+          specs: toSpecs(dto.specs ?? []),
+          categoryId: dto.categoryId,
+        },
+        include: productInclude,
+      });
+      return toAdminProductDto(p);
+    } catch (e) {
+      if (isUniqueViolation(e)) throw new ConflictException("La référence ou l'adresse existe déjà");
+      throw e;
+    }
+  }
+
+  async updateProduct(id: string, dto: UpdateProductDto) {
+    const existing = await this.prisma.product.findUnique({ where: { id }, select: { id: true, image: true, slug: true } });
+    if (!existing) throw new NotFoundException("Produit introuvable");
+    if (dto.categoryId !== undefined) await this.assertCategory(dto.categoryId);
+    if (dto.slug && dto.slug !== existing.slug && (await this.prisma.product.findUnique({ where: { slug: dto.slug }, select: { id: true } }))) {
+      throw new ConflictException("Cette adresse (slug) est déjà utilisée par un autre produit");
+    }
+
+    const data: Prisma.ProductUncheckedUpdateInput = {
+      ...(dto.name !== undefined && { name: dto.name.trim() }),
+      ...(dto.brand !== undefined && { brand: dto.brand.trim() }),
+      ...(dto.categoryId !== undefined && { categoryId: dto.categoryId }),
+      ...(dto.slug !== undefined && { slug: dto.slug }),
+      ...(dto.reference !== undefined && { reference: dto.reference.trim() }),
+      ...(dto.short !== undefined && { short: dto.short.trim() }),
+      ...(dto.description !== undefined && { description: dto.description.trim() }),
+      ...(dto.price !== undefined && { price: money(dto.price) }),
+      ...(dto.oldPrice !== undefined && { oldPrice: dto.oldPrice === null ? null : money(dto.oldPrice) }),
+      ...(dto.image !== undefined && { image: dto.image }),
+      ...(dto.quantity !== undefined && { quantity: dto.quantity, stock: stockFromQuantity(dto.quantity) }),
+      ...(dto.featured !== undefined && { featured: dto.featured }),
+      ...(dto.isActive !== undefined && { isActive: dto.isActive }),
+      ...(dto.specs !== undefined && { specs: toSpecs(dto.specs) }),
+    };
+    try {
+      const p = await this.prisma.product.update({ where: { id }, data, include: productInclude });
+      if (dto.image !== undefined && dto.image !== existing.image) await this.removeImageIfUnused(existing.image);
+      return toAdminProductDto(p);
+    } catch (e) {
+      if (isUniqueViolation(e)) throw new ConflictException("La référence ou l'adresse existe déjà");
+      throw e;
+    }
+  }
+
+  /** Order history keeps its own snapshot (name, price), so a product can be deleted safely. */
+  async deleteProduct(id: string) {
+    const p = await this.prisma.product.findUnique({ where: { id }, select: { image: true } });
+    if (!p) throw new NotFoundException("Produit introuvable");
+    await this.prisma.product.delete({ where: { id } });
+    await this.removeImageIfUnused(p.image);
+    return { deleted: true };
+  }
+
+  private async removeImageIfUnused(image: string) {
+    if (!image.startsWith("/uploads/")) return;
+    const [products, categories] = await Promise.all([
+      this.prisma.product.count({ where: { image } }),
+      this.prisma.category.count({ where: { image } }),
+    ]);
+    if (!products && !categories) await removeUpload(image);
+  }
+
+  // ---- Categories -----------------------------------------------------------------------------
+
+  async categories() {
+    const rows = await this.prisma.category.findMany({
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      include: { _count: { select: { products: true } } },
+    });
+    return rows.map((c) => ({
+      id: c.id, slug: c.slug, name: c.name, description: c.description, image: c.image, sortOrder: c.sortOrder, productCount: c._count.products,
+    }));
+  }
+
+  async createCategory(dto: CreateCategoryDto) {
+    const slug = dto.slug ?? (slugify(dto.name) || "categorie");
+    if (await this.prisma.category.findUnique({ where: { slug }, select: { id: true } })) {
+      throw new ConflictException("Cette adresse (slug) est déjà utilisée par une autre catégorie");
+    }
+    const last = await this.prisma.category.aggregate({ _max: { sortOrder: true } });
+    const c = await this.prisma.category.create({
+      data: {
+        slug, name: dto.name.trim(), description: dto.description.trim(), image: dto.image ?? PLACEHOLDER,
+        sortOrder: dto.sortOrder ?? (last._max.sortOrder ?? 0) + 1,
+      },
+    });
+    return { ...c, productCount: 0 };
+  }
+
+  async updateCategory(id: number, dto: UpdateCategoryDto) {
+    const existing = await this.prisma.category.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException("Catégorie introuvable");
+    if (dto.slug && dto.slug !== existing.slug && (await this.prisma.category.findUnique({ where: { slug: dto.slug }, select: { id: true } }))) {
+      throw new ConflictException("Cette adresse (slug) est déjà utilisée par une autre catégorie");
+    }
+    const c = await this.prisma.category.update({
+      where: { id },
+      data: {
+        ...(dto.name !== undefined && { name: dto.name.trim() }),
+        ...(dto.slug !== undefined && { slug: dto.slug }),
+        ...(dto.description !== undefined && { description: dto.description.trim() }),
+        ...(dto.image !== undefined && { image: dto.image }),
+        ...(dto.sortOrder !== undefined && { sortOrder: dto.sortOrder }),
+      },
+      include: { _count: { select: { products: true } } },
+    });
+    if (dto.image !== undefined && dto.image !== existing.image) await this.removeImageIfUnused(existing.image);
+    return { id: c.id, slug: c.slug, name: c.name, description: c.description, image: c.image, sortOrder: c.sortOrder, productCount: c._count.products };
+  }
+
+  async deleteCategory(id: number) {
+    const c = await this.prisma.category.findUnique({ where: { id }, include: { _count: { select: { products: true } } } });
+    if (!c) throw new NotFoundException("Catégorie introuvable");
+    if (c._count.products > 0) {
+      throw new ConflictException(`Cette catégorie contient ${c._count.products} produit(s) : déplacez-les ou supprimez-les d'abord`);
+    }
+    await this.prisma.category.delete({ where: { id } });
+    await this.removeImageIfUnused(c.image);
+    return { deleted: true };
+  }
+}

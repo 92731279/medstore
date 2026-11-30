@@ -1,0 +1,29 @@
+import Link from "next/link";
+import { Star } from "lucide-react";
+import { AddToCartButton } from "./AddToCartButton";
+import { discountPercent, formatTND, stockLabel } from "@/lib/format";
+import type { Product } from "@/lib/types";
+
+export function ProductCard({ product }: { product: Product }) {
+  return (
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition hover:-translate-y-1 hover:shadow-soft">
+      <Link href={`/produits/${product.slug}`} className="relative block aspect-square overflow-hidden bg-muted/40">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={product.image} alt={product.name} loading="lazy" className="size-full object-contain p-6 transition duration-500 group-hover:scale-105" />
+        {product.oldPrice && <span className="absolute left-3 top-3 rounded-full bg-coral px-2.5 py-1 text-xs font-bold text-coral-foreground">-{discountPercent(product.price, product.oldPrice)}%</span>}
+      </Link>
+      <div className="flex flex-1 flex-col p-5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-accent">{product.brand}</p>
+        <Link href={`/produits/${product.slug}`} className="mt-1 font-bold leading-snug hover:text-primary">{product.name}</Link>
+        <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">{product.rating > 0 && <><Star className="size-3.5 fill-current text-coral" />{product.rating} · </>}{stockLabel[product.stock]}</div>
+        <div className="mt-auto flex items-end justify-between gap-2 pt-4">
+          <div>
+            <p className="text-lg font-extrabold text-primary">{formatTND(product.price)}</p>
+            {product.oldPrice && <p className="text-xs text-muted-foreground line-through">{formatTND(product.oldPrice)}</p>}
+          </div>
+          <AddToCartButton product={product} />
+        </div>
+      </div>
+    </article>
+  );
+}

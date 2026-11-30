@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f6f6"/><stop offset="1" stop-color="#dbe7fb"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b4c9b"/><stop offset="1" stop-color="#3fb5b0"/></linearGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/><circle cx="400" cy="270" r="150" fill="url(#b)"/><path transform="translate(310 180) scale(7.5)" fill="#fff" d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>
+<text x="400" y="500" text-anchor="middle" font-family="system-ui,sans-serif" font-size="40" font-weight="800" fill="#2b4c9b">MedStore</text></svg>

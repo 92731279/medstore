@@ -1,0 +1,29 @@
+import "reflect-metadata";
+import { ValidationPipe } from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import helmet from "helmet";
+import { AppModule } from "./app.module";
+import { ensureUploadDir, uploadDir } from "./common/uploads";
+
+async function bootstrap() {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  app.setGlobalPrefix("api");
+  app.use(helmet());
+  // Images uploaded from the admin. Served as-is (no listing, no sniffing); the website proxies /uploads to here.
+  ensureUploadDir();
+  app.useStaticAssets(uploadDir(), {
+    prefix: "/uploads/",
+    index: false,
+    maxAge: "365d",
+    immutable: true,
+    setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff"),
+  });
+  app.enableCors({ origin: (process.env.WEB_ORIGIN ?? "http://localhost:3000").split(",") });
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+  app.enableShutdownHooks();
+  const port = Number(process.env.PORT ?? 4000);
+  await app.listen(port);
+  console.log(`MedStore API listening on http://localhost:${port}/api`);
+}
+bootstrap();

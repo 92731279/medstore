@@ -1,0 +1,116 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum StockStatus {
+  IN
+  LOW
+  ON_ORDER
+}
+
+enum OrderStatus {
+  PENDING
+  PREPARING
+  DELIVERED
+  CANCELLED
+}
+
+enum Fulfillment {
+  DELIVERY
+  PICKUP
+}
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  slug        String    @unique
+  name        String
+  description String
+  image       String
+  sortOrder   Int       @default(0)
+  products    Product[]
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  reference   String      @unique
+  name        String
+  brand       String
+  short       String
+  description String
+  // Tunisian dinar has 3 decimals (millimes).
+  price       Decimal     @db.Decimal(10, 3)
+  oldPrice    Decimal?    @db.Decimal(10, 3)
+  image       String
+  // Units available. `stock` is derived from it (see src/common/stock.ts).
+  quantity    Int         @default(0)
+  stock       StockStatus @default(IN)
+  rating      Decimal     @default(0) @db.Decimal(2, 1)
+  featured    Boolean     @default(false)
+  isActive    Boolean     @default(true)
+  sortOrder   Int         @default(0)
+  // [["Label", "Value"], ...]
+  specs       Json        @default("[]")
+  categoryId  Int
+  category    Category    @relation(fields: [categoryId], references: [id])
+  items       OrderItem[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([categoryId])
+  @@index([brand])
+  @@index([isActive, featured])
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  number       String      @unique
+  status       OrderStatus @default(PENDING)
+  fulfillment  Fulfillment
+  customerName String
+  phone        String
+  email        String
+  address      String?
+  city         String?
+  postalCode   String?
+  subtotal     Decimal     @db.Decimal(10, 3)
+  deliveryFee  Decimal     @db.Decimal(10, 3)
+  total        Decimal     @db.Decimal(10, 3)
+  items        OrderItem[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  // Snapshot at purchase time so history survives catalogue edits.
+  name      String
+  unitPrice Decimal  @db.Decimal(10, 3)
+  quantity  Int
+  // Units actually taken out of stock for this line (0 for "sur commande" products).
+  deducted  Int      @default(0)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+}

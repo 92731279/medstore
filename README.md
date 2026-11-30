@@ -13,7 +13,6 @@ apps/
   api/   NestJS + Prisma (prisma/schema.prisma, seed, modules catalogue/commandes/auth/admin)
   web/   Next.js (pages publiques + /admin)
 ```
-# MedStore
 
 **MedStore** est une application e-commerce conçue pour simplifier l'achat et la gestion des équipements et matériels médicaux.
 

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { createTransport, type Transporter } from "nodemailer";
-import { customerConfirmation, contactMessage, customerStatusUpdate, shopNewOrder, type Mail, type OrderDto, type Shop } from "./templates";
+import { backInStock, customerConfirmation, contactMessage, customerStatusUpdate, shopNewOrder, type Mail, type OrderDto, type Shop } from "./templates";
 
 @Injectable()
 export class MailService {
@@ -67,6 +67,12 @@ export class MailService {
       return;
     }
     await this.transporter.sendMail({ from: this.from, to, replyTo: `"${msg.name.replace(/["\r\n]/g, "")}" <${msg.email}>`, subject: mail.subject, html: mail.html, text: mail.text });
+  }
+
+  /** Prévient chaque personne inscrite à l'alerte (envois en arrière-plan, jamais bloquants). */
+  backInStock(emails: string[], product: { name: string; slug: string }) {
+    const mail = backInStock(product, this.shop);
+    this.background(emails.map((e) => this.send(e, mail)), `retour en stock ${product.slug}`);
   }
 
   orderStatusChanged(order: OrderDto) {

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Star, Truck } from "lucide-react";
 import { AddToCartButton } from "./AddToCartButton";
-import { discountPercent, formatTND, stockLabel } from "@/lib/format";
+import { discountPercent, formatTND } from "@/lib/format";
+import { fmt } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n-client";
 import type { Product } from "@/lib/types";
 
 /**
@@ -12,6 +14,7 @@ import type { Product } from "@/lib/types";
  * à la souris, pastilles flottantes, et bouton « Ajouter » relié au panier en tiroir.
  */
 export function HeroShowcase({ products }: { products: Product[] }) {
+  const { t } = useI18n();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -47,7 +50,7 @@ export function HeroShowcase({ products }: { products: Product[] }) {
   return (
     <div
       ref={root}
-      role="region" aria-roledescription="carrousel" aria-label="Produits phares"
+      role="region" aria-roledescription="carrousel" aria-label={t.showcaseLabel}
       onMouseMove={onMove} onMouseEnter={() => setPaused(true)} onMouseLeave={reset}
       onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}
       className="relative"
@@ -66,20 +69,20 @@ export function HeroShowcase({ products }: { products: Product[] }) {
             ))}
           </div>
 
-          <div className="absolute left-4 top-4 flex animate-[float_6s_ease-in-out_infinite] items-center gap-3 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-soft backdrop-blur">
+          <div className="absolute start-4 top-4 flex animate-[float_6s_ease-in-out_infinite] items-center gap-3 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-soft backdrop-blur">
             <span className="grid size-10 place-items-center rounded-xl bg-secondary text-primary"><Truck className="size-5" /></span>
-            <div><p className="text-sm font-bold">Paiement à la livraison</p><p className="text-xs text-muted-foreground">Ou retrait gratuit à Tunis</p></div>
+            <div><p className="text-sm font-bold">{t.payOnDelivery}</p><p className="text-xs text-muted-foreground">{t.pickupFree}</p></div>
           </div>
 
-          <div key={p.id} className="absolute right-4 top-4 flex animate-[float_7s_ease-in-out_infinite_.8s] flex-col items-end gap-2">
+          <div key={p.id} className="absolute end-4 top-4 flex animate-[float_7s_ease-in-out_infinite_.8s] flex-col items-end gap-2">
             {p.oldPrice && <span className="rounded-full bg-coral px-3 py-1 text-sm font-bold text-coral-foreground shadow-soft">-{discountPercent(p.price, p.oldPrice)}%</span>}
-            <span className="rounded-full bg-card/95 px-3 py-1 text-xs font-bold text-primary shadow-soft backdrop-blur">{stockLabel[p.stock]}</span>
+            <span className="rounded-full bg-card/95 px-3 py-1 text-xs font-bold text-primary shadow-soft backdrop-blur">{({ IN: t.inStock, LOW: t.lowStock, ON_ORDER: t.onOrder } as Record<string, string>)[p.stock] ?? p.stock}</span>
           </div>
 
           {products.length > 1 && (
             <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">
               {products.map((x, idx) => (
-                <button key={x.id} type="button" onClick={() => setI(idx)} aria-label={`Voir ${x.name}`} aria-current={idx === i}
+                <button key={x.id} type="button" onClick={() => setI(idx)} aria-label={fmt(t.seeProduct, { name: x.name })} aria-current={idx === i}
                   className={`h-2 rounded-full transition-all duration-300 ${idx === i ? "w-8 bg-primary" : "w-2 bg-primary/30 hover:bg-primary/60"}`} />
               ))}
             </div>
@@ -89,7 +92,7 @@ export function HeroShowcase({ products }: { products: Product[] }) {
         {/* Infos du produit affiché */}
         <div key={p.id} className="flex animate-[fade-up_.45s_ease] items-center justify-between gap-4 border-t border-border bg-card px-5 py-4">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-accent">{p.brand} · Produit du moment</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-accent">{p.brand} · {t.productOfTheMoment}</p>
             <Link href={`/produits/${p.slug}`} className="mt-0.5 block truncate font-bold leading-snug hover:text-primary">{p.name}</Link>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-lg font-extrabold text-primary">{formatTND(p.price)}</span>

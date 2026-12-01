@@ -15,10 +15,15 @@ export type Order = {
   number: string; status: OrderStatus; fulfillment: Fulfillment; createdAt: string;
   customer: { name: string; phone: string; email: string; address: string | null; city: string | null; postalCode: string | null };
   items: { productId: string | null; name: string; unitPrice: number; quantity: number }[];
-  subtotal: number; deliveryFee: number; total: number;
+  subtotal: number; deliveryFee: number; discount: number; promoCode: string | null; total: number;
 };
 
 export type AdminStats = { orders: number; pending: number; delivered: number; revenue: number; products: number };
+export type AdminInsights = {
+  days: { date: string; orders: number; revenue: number }[];
+  topProducts: { name: string; quantity: number }[];
+  lowStock: { slug: string; name: string; quantity: number }[];
+};
 export type ShopSettings = { deliveryFee: number; freeDeliveryFrom: number };
 
 // ---- Admin
@@ -31,3 +36,18 @@ export type ProductInput = {
   specs: { label: string; value: string }[];
 };
 export type CategoryInput = { name: string; slug?: string; description: string; image: string; sortOrder: number };
+
+export type Announcement = {
+  id: number; kind: "BANNER" | "EVENT"; title: string; text: string; linkUrl: string | null; linkLabel: string | null;
+  startsAt: string | null; endsAt: string | null; isActive: boolean;
+};
+export type PromoCode = {
+  id: number; code: string; type: "PERCENT" | "FIXED"; value: number; minSubtotal: number;
+  startsAt: string | null; endsAt: string | null; maxUses: number | null; usedCount: number; isActive: boolean;
+};
+export type PromoCheck = { code: string; discount: number; label: string };
+
+export type Address = { id: number; label: string; governorate: string; city: string; address: string; postalCode: string; isDefault: boolean };
+export type Customer = { id: string; email: string; phone: string; firstName: string; lastName: string };
+export type CustomerProfile = Customer & { addresses: Address[] };
+export type AddressInput = Omit<Address, "id" | "isDefault"> & { isDefault?: boolean };

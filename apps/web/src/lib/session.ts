@@ -25,3 +25,19 @@ export async function requireAdminToken() {
   if (!token) redirect("/admin/login");
   return token;
 }
+
+// ---- Session client : cookie distinct (et jeton signé avec un secret distinct) de celui de l'administrateur.
+export const CUSTOMER_COOKIE = "ms_customer";
+
+export async function setCustomerToken(token: string) {
+  (await cookies()).set(CUSTOMER_COOKIE, token, {
+    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 30,
+  });
+}
+export async function clearCustomerToken() { (await cookies()).delete({ name: CUSTOMER_COOKIE, path: "/" }); }
+export async function getCustomerToken() { return (await cookies()).get(CUSTOMER_COOKIE)?.value; }
+export async function requireCustomerToken() {
+  const t = await getCustomerToken();
+  if (!t) redirect("/compte/connexion");
+  return t;
+}

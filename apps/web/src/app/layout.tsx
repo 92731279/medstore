@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import { Toaster } from "sonner";
 import { CartProvider } from "@/lib/cart";
-import { getCategories, getSettings } from "@/lib/api";
+import { languages } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n-server";
+import { I18nProvider } from "@/lib/i18n-client";
+import { getAnnouncements, getCategories, getSettings } from "@/lib/api";
 import { site } from "@/lib/site";
+import { getCustomerToken } from "@/lib/session";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { DemoBanner } from "@/components/site/DemoBanner";
+import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { CookieNotice } from "@/components/site/CookieNotice";
 import { CartDrawer } from "@/components/site/CartDrawer";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -21,29 +27,39 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // The shell must still render if the API is briefly unavailable.
-  const [settings, categories] = await Promise.all([
+  const lang = await getLang();
+  const dir = languages.find((l) => l.code === lang)!.dir;
+  const loggedIn = !!(await getCustomerToken());
+  const [settings, categories, announcements] = await Promise.all([
     getSettings().catch(() => ({ deliveryFee: 8, freeDeliveryFrom: 300 })),
     getCategories().catch(() => []),
+    getAnnouncements().catch(() => []),
   ]);
   return (
-    <html lang="fr">
+    <html lang={lang} dir={dir} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" />
+        {/* Applique le thème sombre avant le premier affichage (pas de flash blanc) */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("medstore-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}` }} />
       </head>
       <body>
+        <I18nProvider lang={lang}>
         <CartProvider settings={settings}>
           <div className="flex min-h-screen flex-col font-sans">
             <DemoBanner />
-            <SiteHeader settings={settings} />
+            <AnnouncementBar items={announcements.filter((a) => a.kind === "BANNER")} />
+            <SiteHeader settings={settings} loggedIn={loggedIn} />
             <main className="flex-1">{children}</main>
             <SiteFooter categories={categories} />
           </div>
           <CartDrawer />
+          <WhatsAppButton />
           <CookieNotice />
           <Toaster position="top-center" />
         </CartProvider>
+        </I18nProvider>
       </body>
     </html>
   );

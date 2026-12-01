@@ -7,7 +7,7 @@ const order = (over: Partial<OrderDto> = {}): OrderDto => ({
   number: "MS-ABCD2345", status: "PENDING", fulfillment: "DELIVERY", createdAt: new Date().toISOString(),
   customer: { name: "Sami <b>Trabelsi</b>", phone: "+216 22 345 678", email: "s@x.tn", address: `1 rue "Test" <script>alert(1)</script>`, city: "Tunis", postalCode: "1001" },
   items: [{ productId: "p1", name: "Glucomètre", unitPrice: 89.5, quantity: 2 }],
-  subtotal: 179, deliveryFee: 8, total: 187, ...over,
+  subtotal: 179, deliveryFee: 8, discount: 0, promoCode: null, total: 187, ...over,
 });
 
 describe("e-mail templates", () => {
@@ -44,5 +44,12 @@ describe("MailService without SMTP credentials", () => {
     const svc = new MailService(new ConfigService({}));
     expect(() => svc.orderCreated(order())).not.toThrow();
     expect(() => svc.orderStatusChanged(order({ status: "DELIVERED" }))).not.toThrow();
+  });
+
+  it("shows the promo discount line only when a code was applied", () => {
+    expect(customerConfirmation(order(), shop).text).not.toContain("Code ");
+    const m = customerConfirmation(order({ discount: 17.9, promoCode: "BIENVENUE10", total: 169.1 }), shop);
+    expect(m.text).toContain("Code BIENVENUE10 : -17,900 DT");
+    expect(m.html).toContain("BIENVENUE10");
   });
 });

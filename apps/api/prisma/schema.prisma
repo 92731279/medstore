@@ -60,6 +60,7 @@ model Product {
   categoryId  Int
   category    Category    @relation(fields: [categoryId], references: [id])
   items       OrderItem[]
+  alerts      StockAlert[]
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
@@ -81,6 +82,12 @@ model Order {
   postalCode   String?
   subtotal     Decimal     @db.Decimal(10, 3)
   deliveryFee  Decimal     @db.Decimal(10, 3)
+  // Remise du code promo appliqué (0 si aucun). Le code est conservé tel quel pour l'historique.
+  discount     Decimal     @default(0) @db.Decimal(10, 3)
+  promoCode    String?
+  // Renseigné seulement si le client était connecté à la commande (sinon commande « invité »).
+  customerId   String?
+  customer     Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
   total        Decimal     @db.Decimal(10, 3)
   items        OrderItem[]
   createdAt    DateTime    @default(now())
@@ -88,6 +95,7 @@ model Order {
 
   @@index([status, createdAt])
   @@index([createdAt])
+  @@index([customerId])
 }
 
 model OrderItem {
@@ -113,4 +121,84 @@ model AdminUser {
   name         String
   passwordHash String
   createdAt    DateTime @default(now())
+}
+
+enum PromoType {
+  PERCENT
+  FIXED
+}
+
+model PromoCode {
+  id          Int       @id @default(autoincrement())
+  code        String    @unique
+  type        PromoType
+  // PERCENT : 1–100. FIXED : montant en TND.
+  value       Decimal   @db.Decimal(10, 3)
+  minSubtotal Decimal   @default(0) @db.Decimal(10, 3)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  maxUses     Int?
+  usedCount   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+}
+
+enum AnnouncementKind {
+  BANNER
+  EVENT
+}
+
+model Announcement {
+  id        Int              @id @default(autoincrement())
+  kind      AnnouncementKind
+  title     String
+  text      String
+  linkUrl   String?
+  linkLabel String?
+  startsAt  DateTime?
+  endsAt    DateTime?
+  isActive  Boolean          @default(true)
+  createdAt DateTime         @default(now())
+
+  @@index([isActive, kind])
+}
+
+/// Demande « prévenez-moi quand ce produit revient en stock ».
+model StockAlert {
+  id        Int      @id @default(autoincrement())
+  email     String
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([email, productId])
+  @@index([productId])
+}
+
+model Customer {
+  id           String            @id @default(cuid())
+  email        String            @unique
+  phone        String            @unique
+  firstName    String
+  lastName     String
+  passwordHash String
+  addresses    CustomerAddress[]
+  orders       Order[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+}
+
+model CustomerAddress {
+  id          Int      @id @default(autoincrement())
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  label       String
+  governorate String
+  city        String
+  address     String
+  postalCode  String
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([customerId])
 }

@@ -12,6 +12,8 @@ export const site = {
   pickupLabel: "Agence MedStore (démo) — 12 rue de la Liberté, 1002 Tunis. Du lundi au samedi, 8h30–18h.",
   phone: "+216 71 000 000",
   email: "contact@medstore.example",
+  // Numéro WhatsApp au format international sans « + » (fictif pour la démo).
+  whatsapp: "21692731279",
   hours: "Du lundi au samedi, 8h30–18h",
   host: "Hébergement : à compléter (nom et adresse de l'hébergeur)",
 };

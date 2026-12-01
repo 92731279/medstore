@@ -26,11 +26,12 @@ const itemsText = (o: OrderDto) => o.items.map((i) => `- ${i.quantity} x ${i.nam
 function totalsHtml(o: OrderDto) {
   return `<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px;font-size:14px">
 <tr><td style="color:#667">Sous-total</td><td style="text-align:right">${dt(o.subtotal)}</td></tr>
+${o.discount > 0 ? `<tr><td style="color:#667">Code ${esc(o.promoCode)}</td><td style="text-align:right">-${dt(o.discount)}</td></tr>` : ""}
 <tr><td style="color:#667">${o.fulfillment === "PICKUP" ? "Retrait" : "Livraison"}</td><td style="text-align:right">${o.deliveryFee ? dt(o.deliveryFee) : "Gratuit"}</td></tr>
 <tr><td style="padding-top:8px;font-weight:700">Total à payer à la réception</td><td style="padding-top:8px;text-align:right;font-weight:800;color:${BRAND}">${dt(o.total)}</td></tr></table>`;
 }
 const totalsText = (o: OrderDto) =>
-  `Sous-total : ${dt(o.subtotal)}\n${o.fulfillment === "PICKUP" ? "Retrait" : "Livraison"} : ${o.deliveryFee ? dt(o.deliveryFee) : "Gratuit"}\nTotal à payer à la réception : ${dt(o.total)}`;
+  `Sous-total : ${dt(o.subtotal)}\n${o.discount > 0 ? `Code ${o.promoCode} : -${dt(o.discount)}\n` : ""}${o.fulfillment === "PICKUP" ? "Retrait" : "Livraison"} : ${o.deliveryFee ? dt(o.deliveryFee) : "Gratuit"}\nTotal à payer à la réception : ${dt(o.total)}`;
 
 function layout(shop: Shop, title: string, body: string) {
   return `<!doctype html><html lang="fr"><body style="margin:0;background:#f3f6fb;font-family:Arial,Helvetica,sans-serif;color:#1c2540">
@@ -84,5 +85,14 @@ export function contactMessage(m: { name: string; email: string; subject: string
     subject,
     text: `Nouveau message depuis le formulaire de contact\n\nDe : ${m.name} <${m.email}>\nSujet : ${m.subject}\n\n${m.message}`,
     html: `<div style="font-family:system-ui,sans-serif;max-width:560px"><h2 style="color:${BRAND}">Nouveau message de contact</h2><p><b>De :</b> ${esc(m.name)} &lt;${esc(m.email)}&gt;<br><b>Sujet :</b> ${esc(m.subject)}</p><p style="white-space:pre-wrap;border-left:3px solid #e5e9f2;padding-left:12px">${esc(m.message)}</p><p style="color:#667;font-size:12px">Répondez directement à cet e-mail pour écrire au visiteur.</p></div>`,
+  };
+}
+
+export function backInStock(p: { name: string; slug: string }, shop: Shop): Mail {
+  const url = `${shop.webUrl}/produits/${p.slug}`;
+  return {
+    subject: `[${shop.name}] « ${p.name} » est de nouveau disponible`,
+    text: `Bonne nouvelle : « ${p.name} » est de nouveau en stock.\n\n${url}\n\n${shop.name} - ${shop.phone}`,
+    html: `<div style="font-family:system-ui,sans-serif;max-width:560px"><h2 style="color:${BRAND}">Il est de retour !</h2><p style="line-height:1.5">« ${esc(p.name)} » est de nouveau disponible chez ${esc(shop.name)}.</p><p><a href="${esc(url)}" style="background:${BRAND};color:#fff;padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:700">Voir le produit</a></p></div>`,
   };
 }

@@ -1,6 +1,6 @@
-import { Type } from "class-transformer";
+import { Transform, Type } from "class-transformer";
 import {
-  ArrayMaxSize, ArrayMinSize, Equals, IsArray, IsEmail, IsIn, IsInt, IsNotEmpty, IsString, Matches, Max, MaxLength, Min,
+  ArrayMaxSize, ArrayMinSize, Equals, IsArray, IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min,
   ValidateIf, ValidateNested,
 } from "class-validator";
 
@@ -14,6 +14,8 @@ export class CreateOrderDto {
   @IsString() @IsNotEmpty() @MaxLength(60) lastName: string;
   @Matches(/^[+\d][\d\s().-]{6,19}$/, { message: "Numéro de téléphone invalide" }) phone: string;
   @IsEmail() @MaxLength(120) email: string;
+
+  @IsOptional() @Transform(({ value }) => (typeof value === "string" ? value.trim().toUpperCase() || undefined : value)) @IsString() @MaxLength(30) promoCode?: string;
 
   @IsIn(["DELIVERY", "PICKUP"]) fulfillment: "DELIVERY" | "PICKUP";
 

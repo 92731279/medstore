@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ShieldCheck, Star, Truck } from "lucide-react";
+import { MessageCircle, ShieldCheck, Star, Truck } from "lucide-react";
 import { getProduct } from "@/lib/api";
+import { FavoriteButton } from "@/components/site/FavoriteButton";
+import { StockAlertForm } from "@/components/site/StockAlertForm";
+import { whatsappLink } from "@/lib/whatsapp";
 import { formatTND, stockLabel } from "@/lib/format";
 import { ProductCard } from "@/components/site/ProductCard";
 import { ProductGallery, ProductPurchase, ProductTabs } from "@/components/site/ProductDetail";
@@ -34,6 +37,11 @@ export default async function ProductPage({ params }: Props) {
           <p className="mt-6 leading-relaxed text-muted-foreground">{product.description}</p>
           <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-sm font-bold text-primary"><span className={`size-2 rounded-full ${product.stock === "ON_ORDER" ? "bg-coral" : "bg-accent"}`} />{stockLabel[product.stock]}</p>
           <ProductPurchase product={product} />
+          {product.stock === "ON_ORDER" && <StockAlertForm slug={product.slug} />}
+          <div className="mt-4 flex items-center gap-2 text-sm font-semibold"><FavoriteButton slug={product.slug} name={product.name} className="border border-border" /><span className="text-muted-foreground">Ajouter aux favoris</span></div>
+          <a href={whatsappLink(`Bonjour, je souhaite des informations sur « ${product.name} » (réf. ${product.reference}).`)} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline">
+            <MessageCircle className="size-4" />Une question ? Demander sur WhatsApp
+          </a>
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             <div className="flex gap-3 rounded-2xl border border-border bg-card p-4 text-sm"><Truck className="size-5 shrink-0 text-accent" /><span>Livraison 24–72 h ou retrait gratuit à Tunis</span></div>
             <div className="flex gap-3 rounded-2xl border border-border bg-card p-4 text-sm"><ShieldCheck className="size-5 shrink-0 text-accent" /><span>Réf. {product.reference}</span></div>

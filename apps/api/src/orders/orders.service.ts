@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { PrismaService } from "../prisma/prisma.service";
 import { MailService } from "../mail/mail.service";
 import { SettingsService } from "../common/settings.service";
+import { PromoService } from "../promo/promo.service";
 import { computeTotals, fromMillimes } from "../common/pricing";
 import { stockFromQuantity } from "../common/stock";
 import { orderInclude, toOrderDto } from "../common/serializers";
@@ -15,9 +16,9 @@ const newOrderNumber = () =>
 
 @Injectable()
 export class OrdersService {
-  constructor(private readonly prisma: PrismaService, private readonly settings: SettingsService, private readonly mail: MailService) {}
+  constructor(private readonly prisma: PrismaService, private readonly settings: SettingsService, private readonly mail: MailService, private readonly promos: PromoService) {}
 
-  async create(dto: CreateOrderDto) {
+  async create(dto: CreateOrderDto, customerId: string | null = null) {
     // Merge duplicate lines; never trust prices coming from the client.
     const qty = new Map<string, number>();
     for (const i of dto.items) qty.set(i.slug, Math.min(99, (qty.get(i.slug) ?? 0) + i.quantity));
@@ -26,7 +27,10 @@ export class OrdersService {
     if (products.length !== qty.size) throw new BadRequestException("Un ou plusieurs produits ne sont plus disponibles");
 
     const lines = products.map((p) => ({ product: p, quantity: qty.get(p.slug)!, unitPrice: Number(p.price) }));
-    const totals = computeTotals(lines, dto.fulfillment, this.settings.get());
+    const rawSubtotal = computeTotals(lines, dto.fulfillment, this.settings.get()).subtotal;
+    // Le code est revérifié ICI, côté serveur : le montant envoyé par le navigateur n'est jamais cru.
+    const promo = dto.promoCode ? await this.promos.evaluate(dto.promoCode, rawSubtotal) : null;
+    const totals = computeTotals(lines, dto.fulfillment, this.settings.get(), promo?.discount ?? 0);
     const pickup = dto.fulfillment === "PICKUP";
 
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -48,9 +52,15 @@ export class OrdersService {
               throw new BadRequestException(`Stock insuffisant pour « ${l.product.name} » : ${fresh.quantity} disponible(s)`);
             } // quantity 0 = "sur commande": the order goes through without touching stock.
           }
+          if (promo) {
+            // Atomique : le compteur n'augmente que s'il reste des utilisations (deux clients simultanés ne dépassent pas la limite).
+            const used = await tx.$executeRaw`UPDATE "PromoCode" SET "usedCount" = "usedCount" + 1 WHERE "id" = ${promo.promo.id} AND "isActive" = true AND ("maxUses" IS NULL OR "usedCount" < "maxUses")`;
+            if (used !== 1) throw new BadRequestException("Ce code promo n'est plus disponible.");
+          }
           return tx.order.create({
             data: {
               number: newOrderNumber(),
+              customerId,
               fulfillment: dto.fulfillment,
               customerName: `${dto.firstName.trim()} ${dto.lastName.trim()}`,
               phone: dto.phone.trim(),
@@ -60,6 +70,8 @@ export class OrdersService {
               postalCode: pickup ? null : dto.postalCode?.trim(),
               subtotal: fromMillimes(totals.subtotal),
               deliveryFee: fromMillimes(totals.delivery),
+              discount: fromMillimes(totals.discount),
+              promoCode: promo?.promo.code ?? null,
               total: fromMillimes(totals.total),
               items: {
                 create: lines.map((l) => ({

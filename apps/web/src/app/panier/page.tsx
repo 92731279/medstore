@@ -3,9 +3,10 @@ import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatTND } from "@/lib/format";
+import { PromoField } from "@/components/site/PromoField";
 
 export default function CartPage() {
-  const { lines, subtotal, setQty, remove, count, ready, settings, deliveryFee } = useCart();
+  const { lines, subtotal, setQty, remove, count, ready, settings, deliveryFee, discount } = useCart();
   const fee = deliveryFee(subtotal, "DELIVERY");
 
   if (!ready) return <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6"><div className="h-9 w-56 animate-pulse rounded-lg bg-muted" /></div>;
@@ -49,9 +50,11 @@ export default function CartPage() {
           <h2 className="text-lg font-extrabold">Récapitulatif</h2>
           <dl className="mt-4 space-y-3 text-sm">
             <div className="flex justify-between"><dt className="text-muted-foreground">Sous-total</dt><dd className="font-semibold">{formatTND(subtotal)}</dd></div>
+            {discount > 0 && <div className="flex justify-between text-accent"><dt>Code promo</dt><dd className="font-semibold">-{formatTND(discount)}</dd></div>}
             <div className="flex justify-between"><dt className="text-muted-foreground">Livraison estimée</dt><dd className="font-semibold">{fee ? formatTND(fee) : "Offerte"}</dd></div>
-            <div className="flex justify-between border-t border-border pt-3 text-base"><dt className="font-bold">Total</dt><dd className="font-extrabold text-primary">{formatTND(subtotal + fee)}</dd></div>
+            <div className="flex justify-between border-t border-border pt-3 text-base"><dt className="font-bold">Total</dt><dd className="font-extrabold text-primary">{formatTND(subtotal - discount + fee)}</dd></div>
           </dl>
+          <PromoField />
           {fee > 0 && <p className="mt-4 rounded-xl bg-secondary p-3 text-xs text-secondary-foreground">Plus que {formatTND(settings.freeDeliveryFrom - subtotal)} pour la livraison offerte.</p>}
           <Link href="/commande" className="mt-6 flex w-full justify-center rounded-full bg-primary py-3.5 font-bold text-primary-foreground shadow-soft hover:bg-primary/90">Passer la commande</Link>
           <Link href="/produits" className="mt-3 block text-center text-sm font-semibold text-primary">Continuer mes achats</Link>

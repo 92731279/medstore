@@ -8,6 +8,8 @@ import { ensureUploadDir, uploadDir } from "./common/uploads";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // Derrière le proxy de l'hébergeur (Render, etc.), l'IP du visiteur est lue dans X-Forwarded-For ; sans cela, tous les visiteurs auraient la même IP.
+  if (process.env.TRUST_PROXY !== "0") app.set("trust proxy", Number(process.env.TRUST_PROXY ?? 1));
   app.setGlobalPrefix("api");
   app.use(helmet());
   // Images uploaded from the admin. Served as-is (no listing, no sniffing); the website proxies /uploads to here.

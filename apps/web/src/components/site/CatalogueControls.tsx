@@ -76,8 +76,8 @@ export function CatalogueToolbar() {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center" aria-busy={pending}>
       <div className="relative flex-1">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher dans le catalogue…" aria-label="Rechercher dans le catalogue" className="h-11 w-full rounded-full border border-input bg-card pl-9 pr-4 text-sm outline-hidden focus:ring-3 focus:ring-ring/20" />
+        <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher dans le catalogue…" aria-label="Rechercher dans le catalogue" className="h-11 w-full rounded-full border border-input bg-card ps-9 pe-4 text-sm outline-hidden focus:ring-3 focus:ring-ring/20" />
       </div>
       <select aria-label="Trier" value={sp.get("sort") ?? "pertinence"} onChange={(e) => set({ sort: e.target.value === "pertinence" ? "" : e.target.value })} className="h-11 rounded-full border border-input bg-card px-4 text-sm font-semibold outline-hidden">
         {Object.entries(sorts).map(([k, v]) => <option key={k} value={k}>{v}</option>)}

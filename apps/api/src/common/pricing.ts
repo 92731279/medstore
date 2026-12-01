@@ -15,8 +15,17 @@ export function computeTotals(
   lines: { unitPrice: number; quantity: number }[],
   fulfillment: Fulfillment,
   settings: ShopSettings,
+  discount = 0,
 ) {
   const subtotal = lines.reduce((sum, l) => sum + toMillimes(l.unitPrice) * l.quantity, 0);
+  // La livraison offerte se juge sur le sous-total AVANT remise : un code promo ne fait pas perdre la gratuité.
   const delivery = deliveryFeeMillimes(subtotal, fulfillment, settings);
-  return { subtotal, delivery, total: subtotal + delivery };
+  const off = Math.min(Math.max(0, discount), subtotal);
+  return { subtotal, delivery, discount: off, total: subtotal - off + delivery };
+}
+
+/** Remise d'un code promo, en millimes (jamais plus que le sous-total). */
+export function promoDiscountMillimes(promo: { type: "PERCENT" | "FIXED"; value: number }, subtotal: number) {
+  const raw = promo.type === "PERCENT" ? Math.round((subtotal * promo.value) / 100) : toMillimes(promo.value);
+  return Math.min(raw, subtotal);
 }

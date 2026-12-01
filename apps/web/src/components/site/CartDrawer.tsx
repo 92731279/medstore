@@ -5,9 +5,12 @@ import { useEffect, useRef } from "react";
 import { Check, Minus, Plus, ShoppingBag, Trash2, Truck, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatTND } from "@/lib/format";
+import { fmt } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n-client";
 
 export function CartDrawer() {
-  const { drawerOpen: open, closeDrawer, lines, count, subtotal, settings, setQty, remove, deliveryFee } = useCart();
+  const { drawerOpen: open, closeDrawer, lines, count, subtotal, settings, setQty, remove, deliveryFee, discount, promo } = useCart();
+  const { t } = useI18n();
   const pathname = usePathname();
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -40,24 +43,24 @@ export function CartDrawer() {
     <div className={`fixed inset-0 z-50 ${open ? "" : "pointer-events-none"}`} aria-hidden={!open} inert={!open}>
       <div onClick={closeDrawer} className={`absolute inset-0 bg-foreground/40 backdrop-blur-[2px] transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} />
       <aside
-        role="dialog" aria-modal="true" aria-label="Mon panier"
-        className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-card shadow-2xl transition-transform duration-300 ease-out ${open ? "translate-x-0" : "translate-x-full"}`}
+        role="dialog" aria-modal="true" aria-label={t.cartTitle}
+        className={`absolute inset-y-0 end-0 flex w-full max-w-md flex-col bg-card shadow-2xl transition-transform duration-300 ease-out ${open ? "translate-x-0" : "ltr:translate-x-full rtl:-translate-x-full"}`}
       >
         <header className="flex items-center justify-between border-b border-border px-5 py-4">
-          <h2 className="text-lg font-extrabold">Mon panier <span className="text-sm font-semibold text-muted-foreground">({count})</span></h2>
-          <button ref={closeRef} onClick={closeDrawer} aria-label="Fermer le panier" className="grid size-9 place-items-center rounded-full hover:bg-muted"><X className="size-5" /></button>
+          <h2 className="text-lg font-extrabold">{t.cartTitle} <span className="text-sm font-semibold text-muted-foreground">({count})</span></h2>
+          <button ref={closeRef} onClick={closeDrawer} aria-label={t.closeCart} className="grid size-9 place-items-center rounded-full hover:bg-muted"><X className="size-5" /></button>
         </header>
 
         {lines.length > 0 && (
           <div className="border-b border-border bg-secondary/50 px-5 py-4">
             <p className="flex items-center gap-2 text-sm font-semibold text-secondary-foreground">
               {reached ? (
-                <><span className="grid size-5 animate-[pop_.4s_ease] place-items-center rounded-full bg-accent text-accent-foreground"><Check className="size-3.5" /></span>Livraison offerte !</>
+                <><span className="grid size-5 animate-[pop_.4s_ease] place-items-center rounded-full bg-accent text-accent-foreground"><Check className="size-3.5" /></span>{t.freeReached}</>
               ) : (
-                <><Truck className="size-4 text-primary" />Plus que <strong className="text-primary">{formatTND(remaining)}</strong> pour la livraison offerte</>
+                <><Truck className="size-4 text-primary" />{t.freeLeft.split("{amount}")[0]}<strong className="text-primary">{formatTND(remaining)}</strong>{t.freeLeft.split("{amount}")[1]}</>
               )}
             </p>
-            <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-card" role="progressbar" aria-valuemin={0} aria-valuemax={free} aria-valuenow={Math.min(subtotal, free)} aria-label="Progression vers la livraison offerte">
+            <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-card" role="progressbar" aria-valuemin={0} aria-valuemax={free} aria-valuenow={Math.min(subtotal, free)} aria-label={t.progressAria}>
               <div className={`h-full rounded-full transition-all duration-700 ease-out ${reached ? "bg-accent" : "bg-brand"}`} style={{ width: `${pct}%` }} />
             </div>
           </div>
@@ -67,9 +70,9 @@ export function CartDrawer() {
           <div className="grid flex-1 place-items-center px-6 text-center">
             <div>
               <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-secondary text-primary"><ShoppingBag className="size-7" /></span>
-              <p className="mt-5 text-lg font-extrabold">Votre panier est vide</p>
-              <p className="mt-1 text-sm text-muted-foreground">Livraison offerte dès {formatTND(free).replace(",000", "")}.</p>
-              <Link href="/produits" className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground">Explorer nos produits</Link>
+              <p className="mt-5 text-lg font-extrabold">{t.cartEmpty}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{fmt(t.freeFrom, { amount: formatTND(free).replace(",000", "") })}</p>
+              <Link href="/produits" className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground">{t.explore}</Link>
             </div>
           </div>
         ) : (
@@ -83,11 +86,11 @@ export function CartDrawer() {
                     <Link href={`/produits/${p.slug}`} className="line-clamp-2 text-sm font-bold leading-snug hover:text-primary">{p.name}</Link>
                     <div className="mt-2 flex items-center gap-2">
                       <div className="flex items-center rounded-full border border-border">
-                        <button aria-label="Diminuer" onClick={() => setQty(p.slug, qty - 1)} className="grid size-7 place-items-center"><Minus className="size-3" /></button>
+                        <button aria-label={t.decrease} onClick={() => setQty(p.slug, qty - 1)} className="grid size-7 place-items-center"><Minus className="size-3" /></button>
                         <span className="w-6 text-center text-xs font-bold">{qty}</span>
-                        <button aria-label="Augmenter" onClick={() => setQty(p.slug, qty + 1)} className="grid size-7 place-items-center"><Plus className="size-3" /></button>
+                        <button aria-label={t.increase} onClick={() => setQty(p.slug, qty + 1)} className="grid size-7 place-items-center"><Plus className="size-3" /></button>
                       </div>
-                      <button onClick={() => remove(p.slug)} aria-label={`Retirer ${p.name}`} className="grid size-7 place-items-center rounded-full text-muted-foreground hover:text-destructive"><Trash2 className="size-4" /></button>
+                      <button onClick={() => remove(p.slug)} aria-label={fmt(t.removeItem, { name: p.name })} className="grid size-7 place-items-center rounded-full text-muted-foreground hover:text-destructive"><Trash2 className="size-4" /></button>
                     </div>
                   </div>
                   <p className="text-sm font-extrabold text-primary">{formatTND(p.price * qty)}</p>
@@ -96,12 +99,13 @@ export function CartDrawer() {
             </ul>
             <footer className="border-t border-border bg-card px-5 py-4">
               <dl className="space-y-1.5 text-sm">
-                <div className="flex justify-between"><dt className="text-muted-foreground">Sous-total</dt><dd className="font-semibold">{formatTND(subtotal)}</dd></div>
-                <div className="flex justify-between"><dt className="text-muted-foreground">Livraison</dt><dd className="font-semibold">{fee ? formatTND(fee) : "Offerte"}</dd></div>
-                <div className="flex justify-between border-t border-border pt-2 text-base"><dt className="font-bold">Total</dt><dd className="font-extrabold text-primary">{formatTND(subtotal + fee)}</dd></div>
+                <div className="flex justify-between"><dt className="text-muted-foreground">{t.subtotal}</dt><dd className="font-semibold">{formatTND(subtotal)}</dd></div>
+                {discount > 0 && <div className="flex justify-between text-accent"><dt>{promo?.code}</dt><dd className="font-semibold">-{formatTND(discount)}</dd></div>}
+                <div className="flex justify-between"><dt className="text-muted-foreground">{t.delivery}</dt><dd className="font-semibold">{fee ? formatTND(fee) : t.offered}</dd></div>
+                <div className="flex justify-between border-t border-border pt-2 text-base"><dt className="font-bold">{t.total}</dt><dd className="font-extrabold text-primary">{formatTND(subtotal - discount + fee)}</dd></div>
               </dl>
-              <Link href="/commande" className="mt-4 flex w-full justify-center rounded-full bg-primary py-3.5 font-bold text-primary-foreground shadow-soft transition hover:bg-primary/90">Commander</Link>
-              <Link href="/panier" className="mt-2 block text-center text-sm font-semibold text-primary">Voir le panier complet</Link>
+              <Link href="/commande" className="mt-4 flex w-full justify-center rounded-full bg-primary py-3.5 font-bold text-primary-foreground shadow-soft transition hover:bg-primary/90">{t.checkout}</Link>
+              <Link href="/panier" className="mt-2 block text-center text-sm font-semibold text-primary">{t.viewCart}</Link>
             </footer>
           </>
         )}

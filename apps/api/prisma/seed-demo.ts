@@ -58,6 +58,19 @@ async function main() {
     created++;
   }
   console.log(`${created} commande(s) de démonstration créée(s)`);
+
+  // Codes promo et annonces d'exemple (créés seulement s'ils n'existent pas : à gérer ensuite depuis /admin).
+  const inDays = (n: number) => new Date(Date.now() + n * 86_400_000);
+  await prisma.promoCode.upsert({ where: { code: "BIENVENUE10" }, update: {}, create: { code: "BIENVENUE10", type: "PERCENT", value: "10.000", minSubtotal: "50.000" } });
+  await prisma.promoCode.upsert({ where: { code: "SANTE20" }, update: {}, create: { code: "SANTE20", type: "FIXED", value: "20.000", minSubtotal: "200.000", endsAt: inDays(30) } });
+  if ((await prisma.announcement.count()) === 0) {
+    await prisma.announcement.createMany({ data: [
+      { kind: "BANNER", title: "Code BIENVENUE10", text: "-10 % sur votre première commande dès 50 DT.", linkUrl: "/produits", linkLabel: "Voir le catalogue" },
+      { kind: "EVENT", title: "Semaine du diagnostic", text: "Tensiomètres, oxymètres et thermomètres : conseils et offres sur toute la gamme.", linkUrl: "/produits?category=diagnostic", linkLabel: "Découvrir", endsAt: inDays(14) },
+      { kind: "EVENT", title: "Journée portes ouvertes", text: "Venez essayer le matériel de mobilité à l'agence de Tunis (événement fictif de démonstration).", endsAt: inDays(21) },
+    ] });
+  }
+  console.log("Codes promo (BIENVENUE10, SANTE20) et annonces d'exemple prêts.");
 }
 
 main().finally(() => prisma.$disconnect());

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Star } from "lucide-react";
+import { FavoriteButton } from "./FavoriteButton";
 import { AddToCartButton } from "./AddToCartButton";
 import { discountPercent, formatTND, stockLabel } from "@/lib/format";
 import type { Product } from "@/lib/types";
@@ -10,7 +11,8 @@ export function ProductCard({ product }: { product: Product }) {
       <Link href={`/produits/${product.slug}`} className="relative block aspect-square overflow-hidden bg-muted/40">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={product.image} alt={product.name} loading="lazy" className="size-full object-contain p-6 transition duration-500 group-hover:scale-105" />
-        {product.oldPrice && <span className="absolute left-3 top-3 rounded-full bg-coral px-2.5 py-1 text-xs font-bold text-coral-foreground">-{discountPercent(product.price, product.oldPrice)}%</span>}
+        <FavoriteButton slug={product.slug} name={product.name} className="absolute end-3 top-3" />
+        {product.oldPrice && <span className="absolute start-3 top-3 rounded-full bg-coral px-2.5 py-1 text-xs font-bold text-coral-foreground">-{discountPercent(product.price, product.oldPrice)}%</span>}
       </Link>
       <div className="flex flex-1 flex-col p-5">
         <p className="text-xs font-semibold uppercase tracking-wider text-accent">{product.brand}</p>

@@ -55,6 +55,8 @@ export function toOrderDto(o: OrderRow) {
     })),
     subtotal: Number(o.subtotal),
     deliveryFee: Number(o.deliveryFee),
+    discount: Number(o.discount),
+    promoCode: o.promoCode,
     total: Number(o.total),
   };
 }

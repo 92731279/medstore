@@ -5,6 +5,7 @@ import { CheckCircle2 } from "lucide-react";
 import { getOrder } from "@/lib/api";
 import { formatTND } from "@/lib/format";
 import { site } from "@/lib/site";
+import { OrderTimeline } from "@/components/site/OrderTimeline";
 import { ClearCartOnMount } from "@/components/site/ClearCartOnMount";
 
 export const metadata: Metadata = { title: "Commande confirmée", robots: { index: false, follow: false } };
@@ -22,7 +23,8 @@ export default async function ConfirmationPage({ params }: { params: Promise<{ n
         <h1 className="mt-6 text-3xl font-extrabold tracking-tight sm:text-4xl">Merci {o.customer.name.split(" ")[0]}, votre commande est confirmée !</h1>
         <p className="mt-3 text-muted-foreground">Commande <span className="font-bold text-foreground">{o.number}</span> · Un conseiller vous appellera au {o.customer.phone} pour confirmer {pickup ? "le retrait" : "la livraison"}.</p>
       </div>
-      <div className="mt-10 rounded-2xl border border-border bg-card p-6">
+      <OrderTimeline status={o.status} fulfillment={o.fulfillment} createdAt={o.createdAt} />
+      <div className="mt-8 rounded-2xl border border-border bg-card p-6">
         <h2 className="font-extrabold">Récapitulatif</h2>
         <ul className="mt-4 divide-y divide-border">
           {o.items.map((i) => (
@@ -31,6 +33,7 @@ export default async function ConfirmationPage({ params }: { params: Promise<{ n
         </ul>
         <dl className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
           <div className="flex justify-between"><dt className="text-muted-foreground">Sous-total</dt><dd>{formatTND(o.subtotal)}</dd></div>
+          {o.discount > 0 && <div className="flex justify-between text-accent"><dt>Code {o.promoCode}</dt><dd>-{formatTND(o.discount)}</dd></div>}
           <div className="flex justify-between"><dt className="text-muted-foreground">{pickup ? "Retrait en agence" : "Livraison"}</dt><dd>{o.deliveryFee ? formatTND(o.deliveryFee) : "Gratuit"}</dd></div>
           <div className="flex justify-between pt-2 text-base"><dt className="font-bold">Total à payer à la réception</dt><dd className="font-extrabold text-primary">{formatTND(o.total)}</dd></div>
         </dl>

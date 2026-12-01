@@ -1,5 +1,5 @@
 import {
-  Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, UploadedFile, UseGuards, UseInterceptors,
+  Body, Controller, Delete, Get, Header, Param, ParseIntPipe, Patch, Post, Query, UploadedFile, UseGuards, UseInterceptors,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
@@ -18,6 +18,18 @@ export class AdminController {
   @Get("stats")
   stats() {
     return this.admin.stats();
+  }
+
+  @Get("insights")
+  insights() {
+    return this.admin.insights();
+  }
+
+  @Get("export/orders.csv")
+  @Header("Content-Type", "text/csv; charset=utf-8")
+  @Header("Content-Disposition", 'attachment; filename="commandes-medstore.csv"')
+  exportOrders() {
+    return this.admin.ordersCsv();
   }
 
   // ---- Orders

@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   adminCreateCategory, adminCreateProduct, adminDeleteCategory, adminDeleteProduct, adminSetOrderStatus, adminUpdateCategory,
-  adminUpdateProduct, ApiError, login,
+  adminSave, adminUpdateProduct, ApiError, login,
 } from "@/lib/api";
 import { clearAdminToken, requireAdminToken, setAdminToken } from "@/lib/session";
 import type { CategoryInput, OrderStatus, ProductInput } from "@/lib/types";
@@ -72,4 +72,12 @@ export async function saveCategoryAction(id: number | null, input: CategoryInput
 
 export async function deleteCategoryAction(id: number) {
   return guard((t) => adminDeleteCategory(t, id));
+}
+
+/** Création / modification / suppression des codes promo et annonces (chemins limités à ces deux ressources). */
+export async function saveResourceAction(path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown) {
+  if (!/^(promos|announcements)(\/\d+)?$/.test(path)) return { ok: false, error: "Requête invalide" } as ActionResult;
+  const r = await guard((t) => adminSave(t, path, method, body));
+  if (r.ok) { revalidatePath("/admin/promos"); revalidatePath("/admin/annonces"); }
+  return r;
 }

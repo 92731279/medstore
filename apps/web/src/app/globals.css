@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Le mode sombre se pilote par la classe .dark sur <html> (posée par ThemeToggle / le script du <head>). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --shadow-soft: 0 12px 40px -16px oklch(0.42 0.15 258 / 0.25);
@@ -39,7 +42,7 @@
 
 @layer base {
   * { border-color: var(--color-border); }
-  body { background-color: var(--color-background); color: var(--color-foreground); }
+  body { background-color: var(--color-background); color: var(--color-foreground); transition: background-color .25s ease, color .25s ease; }
 }
 
 @utility bg-hero { background-image: var(--gradient-hero); }
@@ -68,3 +71,32 @@
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
 }
+
+/* ---------- Mode sombre : on redéfinit les mêmes variables, tout le site suit ---------- */
+.dark {
+  color-scheme: dark;
+  --shadow-soft: 0 14px 44px -18px oklch(0 0 0 / 0.65);
+  --color-background: oklch(0.17 0.03 255);
+  --color-foreground: oklch(0.95 0.01 230);
+  --color-card: oklch(0.215 0.035 255);
+  --color-card-foreground: oklch(0.95 0.01 230);
+  --color-primary: oklch(0.74 0.13 232);
+  --color-primary-foreground: oklch(0.17 0.03 255);
+  --color-secondary: oklch(0.29 0.05 215);
+  --color-secondary-foreground: oklch(0.92 0.03 205);
+  --color-muted: oklch(0.255 0.03 255);
+  --color-muted-foreground: oklch(0.72 0.03 245);
+  --color-accent: oklch(0.76 0.12 190);
+  --color-accent-foreground: oklch(0.18 0.04 240);
+  --color-coral: oklch(0.72 0.16 30);
+  --color-coral-foreground: oklch(0.17 0.03 255);
+  --color-destructive: oklch(0.7 0.19 25);
+  --color-border: oklch(0.33 0.03 255);
+  --color-input: oklch(0.33 0.03 255);
+  --color-ring: oklch(0.68 0.12 225);
+  --gradient-hero: linear-gradient(135deg, oklch(0.23 0.05 225), oklch(0.17 0.03 255) 55%, oklch(0.2 0.05 265));
+  --gradient-brand: linear-gradient(120deg, oklch(0.74 0.13 232), oklch(0.77 0.12 195));
+}
+
+/* ---------- Arabe : police adaptée (la police du site n'a pas de glyphes arabes) ---------- */
+html[lang="ar"] { --font-sans: "Cairo", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; }

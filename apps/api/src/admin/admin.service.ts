@@ -3,7 +3,7 @@ import type { OrderStatus, Prisma } from "../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { MailService } from "../mail/mail.service";
 import { orderInclude, productInclude, toAdminProductDto, toOrderDto } from "../common/serializers";
-import { stockFromQuantity } from "../common/stock";
+import { LOW_STOCK_THRESHOLD, stockFromQuantity } from "../common/stock";
 import { slugify } from "../common/slug";
 import { removeUpload } from "../common/uploads";
 import type { CreateCategoryDto, CreateProductDto, SpecDto, UpdateCategoryDto, UpdateProductDto } from "./dto";
@@ -26,6 +26,42 @@ export class AdminService {
       this.prisma.product.count({ where: { isActive: true } }),
     ]);
     return { orders: total, pending, delivered, revenue: Number(revenue._sum.total ?? 0), products };
+  }
+
+  /** Données des graphiques : ventes des 14 derniers jours, meilleurs produits, stock faible. */
+  async insights() {
+    const DAYS = 14;
+    const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - (DAYS - 1));
+    const [recent, top, low] = await Promise.all([
+      this.prisma.order.findMany({ where: { createdAt: { gte: start }, status: { not: "CANCELLED" } }, select: { createdAt: true, total: true } }),
+      this.prisma.orderItem.groupBy({ by: ["name"], _sum: { quantity: true }, where: { order: { status: { not: "CANCELLED" } } }, orderBy: { _sum: { quantity: "desc" } }, take: 5 }),
+      this.prisma.product.findMany({ where: { isActive: true, quantity: { lte: LOW_STOCK_THRESHOLD } }, select: { slug: true, name: true, quantity: true }, orderBy: { quantity: "asc" }, take: 10 }),
+    ]);
+    const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const days = Array.from({ length: DAYS }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return { date: key(d), orders: 0, revenue: 0 }; });
+    for (const o of recent) {
+      const day = days.find((d) => d.date === key(o.createdAt));
+      if (day) { day.orders++; day.revenue += Number(o.total); }
+    }
+    return { days, topProducts: top.map((t) => ({ name: t.name, quantity: t._sum.quantity ?? 0 })), lowStock: low };
+  }
+
+  /** Export des commandes en CSV (séparateur « ; » et BOM pour une ouverture directe dans Excel). */
+  async ordersCsv() {
+    const rows = await this.prisma.order.findMany({ include: orderInclude, orderBy: { createdAt: "desc" } });
+    // Neutralise l'injection de formule (=, +, -, @) quand le fichier est ouvert dans Excel.
+    const cell = (v: unknown) => {
+      let s = String(v ?? "");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+    const head = ["Numéro", "Date", "Statut", "Mode", "Client", "Téléphone", "E-mail", "Ville", "Articles", "Sous-total", "Livraison", "Total"];
+    const lines = rows.map((r) => {
+      const o = toOrderDto(r);
+      return [o.number, o.createdAt, o.status, o.fulfillment, o.customer.name, o.customer.phone, o.customer.email, o.customer.city ?? "",
+        o.items.map((i) => `${i.quantity}x ${i.name}`).join(" | "), o.subtotal.toFixed(3), o.deliveryFee.toFixed(3), o.total.toFixed(3)].map(cell).join(";");
+    });
+    return "\uFEFF" + [head.map(cell).join(";"), ...lines].join("\r\n");
   }
 
   async orders(status?: OrderStatus) {
@@ -137,7 +173,7 @@ export class AdminService {
   }
 
   async updateProduct(id: string, dto: UpdateProductDto) {
-    const existing = await this.prisma.product.findUnique({ where: { id }, select: { id: true, image: true, slug: true } });
+    const existing = await this.prisma.product.findUnique({ where: { id }, select: { id: true, image: true, slug: true, quantity: true } });
     if (!existing) throw new NotFoundException("Produit introuvable");
     if (dto.categoryId !== undefined) await this.assertCategory(dto.categoryId);
     if (dto.slug && dto.slug !== existing.slug && (await this.prisma.product.findUnique({ where: { slug: dto.slug }, select: { id: true } }))) {
@@ -163,6 +199,14 @@ export class AdminService {
     try {
       const p = await this.prisma.product.update({ where: { id }, data, include: productInclude });
       if (dto.image !== undefined && dto.image !== existing.image) await this.removeImageIfUnused(existing.image);
+      // Retour en stock (0 → disponible) : on prévient les inscrits puis on supprime leurs demandes.
+      if (existing.quantity <= 0 && p.quantity > 0 && p.isActive) {
+        const alerts = await this.prisma.stockAlert.findMany({ where: { productId: p.id }, select: { email: true } });
+        if (alerts.length) {
+          this.mail.backInStock(alerts.map((a) => a.email), { name: p.name, slug: p.slug });
+          await this.prisma.stockAlert.deleteMany({ where: { productId: p.id } });
+        }
+      }
       return toAdminProductDto(p);
     } catch (e) {
       if (isUniqueViolation(e)) throw new ConflictException("La référence ou l'adresse existe déjà");

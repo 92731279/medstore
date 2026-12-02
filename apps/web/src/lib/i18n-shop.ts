@@ -71,6 +71,13 @@ export const shopFr = {
   cookieMore: "En savoir plus", cookieOk: "J'ai compris", annClose: "Fermer l'annonce", annMore: "En savoir plus", waAria: "Nous écrire sur WhatsApp",
   notFoundTitle: "Page introuvable", notFoundText: "La page demandée n'existe pas ou a été déplacée.", errTitle: "Cette page n'a pas pu se charger",
   errText: "Un problème est survenu de notre côté. Réessayez dans un instant.", retry: "Réessayer",
+  // Parcours animé de l'accueil
+  jEyebrow: "Comment ça marche", jTitle: "Choisir, commander, recevoir",
+  j1t: "Choisir", j1d: "Parcourez le catalogue et comparez tensiomètres, oxymètres, stéthoscopes…",
+  j2t: "Commander", j2d: "Panier en un clic, code promo, paiement à la livraison.",
+  j3t: "Recevoir", j3d: "Livraison en 24–72 h partout en Tunisie, ou retrait gratuit à Tunis.",
+  jShop: "MedStore", jHome: "Chez vous", jDelivered: "Livré", jHours: "24–72 h", jPause: "Mettre l'animation en pause", jPlay: "Reprendre l'animation",
+  jStepAria: "Étape {n} : {title}",
 };
 export type ShopDict = Record<keyof typeof shopFr, string>;
 
@@ -133,6 +140,12 @@ export const shopEn: ShopDict = {
   cookieMore: "Learn more", cookieOk: "Got it", annClose: "Close announcement", annMore: "Learn more", waAria: "Write to us on WhatsApp",
   notFoundTitle: "Page not found", notFoundText: "The page you asked for does not exist or has been moved.", errTitle: "This page could not be loaded",
   errText: "Something went wrong on our side. Please try again in a moment.", retry: "Try again",
+  jEyebrow: "How it works", jTitle: "Choose, order, receive",
+  j1t: "Choose", j1d: "Browse the catalogue and compare blood pressure monitors, oximeters, stethoscopes…",
+  j2t: "Order", j2d: "One-click cart, promo code, pay on delivery.",
+  j3t: "Receive", j3d: "Delivery in 24–72 h across Tunisia, or free pickup in Tunis.",
+  jShop: "MedStore", jHome: "Your home", jDelivered: "Delivered", jHours: "24–72 h", jPause: "Pause the animation", jPlay: "Resume the animation",
+  jStepAria: "Step {n}: {title}",
 };
 
 export const shopAr: ShopDict = {
@@ -194,4 +207,10 @@ export const shopAr: ShopDict = {
   cookieMore: "اعرف المزيد", cookieOk: "فهمت", annClose: "إغلاق الإعلان", annMore: "اعرف المزيد", waAria: "راسلنا على واتساب",
   notFoundTitle: "الصفحة غير موجودة", notFoundText: "الصفحة المطلوبة غير موجودة أو تم نقلها.", errTitle: "تعذّر تحميل هذه الصفحة",
   errText: "حدثت مشكلة من جانبنا. حاول مرة أخرى بعد قليل.", retry: "إعادة المحاولة",
+  jEyebrow: "كيف نعمل", jTitle: "اختر، اطلب، استلم",
+  j1t: "اختر", j1d: "تصفّح الكتالوج وقارن بين أجهزة الضغط والأكسجين والسماعات الطبية…",
+  j2t: "اطلب", j2d: "سلة بنقرة واحدة، رمز خصم، والدفع عند الاستلام.",
+  j3t: "استلم", j3d: "توصيل في 24–72 ساعة في كامل تونس، أو استلام مجاني في تونس العاصمة.",
+  jShop: "MedStore", jHome: "عندك", jDelivered: "تم التسليم", jHours: "24–72 ساعة", jPause: "إيقاف الحركة مؤقتاً", jPlay: "استئناف الحركة",
+  jStepAria: "الخطوة {n}: {title}",
 };

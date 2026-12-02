@@ -72,6 +72,13 @@
   to { opacity: 1; transform: none; }
 }
 
+@keyframes drive {
+  from { inset-inline-start: 0; }
+  to { inset-inline-start: calc(100% - 3.25rem); }
+}
+@keyframes bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes road { to { background-position-x: -32px; } }
+
 /* ---------- Mode sombre : on redéfinit les mêmes variables, tout le site suit ---------- */
 .dark {
   color-scheme: dark;

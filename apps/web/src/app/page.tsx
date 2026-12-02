@@ -4,7 +4,7 @@ import { getAnnouncements, getBrands, getCategories, getProducts } from "@/lib/a
 import { getDict } from "@/lib/i18n-server";
 import { HeroSearch } from "@/components/site/HeroSearch";
 import { EventsSection } from "@/components/site/EventsSection";
-import { VideoBand } from "@/components/site/VideoBand";
+import { JourneyBand } from "@/components/site/JourneyBand";
 import { HeroShowcase } from "@/components/site/HeroShowcase";
 import { ProductCard } from "@/components/site/ProductCard";
 import { categoryDescription, categoryName } from "@/lib/catalog-i18n";
@@ -63,7 +63,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <VideoBand />
+      <JourneyBand products={featured} />
 
       <EventsSection items={announcements.filter((a) => a.kind === "EVENT")} lang={lang} />
 

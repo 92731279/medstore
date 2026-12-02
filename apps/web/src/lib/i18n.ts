@@ -1,5 +1,7 @@
 // Textes de l'interface par langue + helpers. La langue choisie est stockée dans un cookie (voir i18n-client.tsx),
 // lue côté serveur par i18n-server.ts, et pilote <html lang dir> (RTL pour l'arabe).
+import { shopAr, shopEn, shopFr, type ShopDict } from "./i18n-shop";
+
 export type Lang = "fr" | "ar" | "en";
 export const languages: { code: Lang; label: string; dir: "ltr" | "rtl" }[] = [
   { code: "fr", label: "Français", dir: "ltr" },
@@ -57,9 +59,10 @@ const fr = {
   footCgv: "Conditions générales de vente", footLegal: "Mentions légales", footPrivacy: "Confidentialité & cookies",
   footContactUs: "Nous contacter", footCopyright: "© {year} {name}. Site de démonstration.",
 };
-export type Dict = typeof fr;
+type BaseDict = typeof fr;
+export type Dict = BaseDict & ShopDict;
 
-const en: Dict = {
+const en: BaseDict = {
   demoBanner: "Demo site: products, prices and company are fictional. No order will be delivered.",
   freeShipBar: "Free delivery from {amount} across Tunisia · Pay on delivery",
   navHome: "Home", navCatalogue: "Catalogue", navContact: "Contact",
@@ -99,7 +102,7 @@ const en: Dict = {
   footContactUs: "Contact us", footCopyright: "© {year} {name}. Demo site.",
 };
 
-const ar: Dict = {
+const ar: BaseDict = {
   demoBanner: "موقع تجريبي: المنتجات والأسعار والشركة وهمية. لن يتم تسليم أي طلب.",
   freeShipBar: "توصيل مجاني ابتداءً من {amount} في كامل تونس · الدفع عند الاستلام",
   navHome: "الرئيسية", navCatalogue: "الكتالوج", navContact: "اتصل بنا",
@@ -139,4 +142,10 @@ const ar: Dict = {
   footContactUs: "اتصل بنا", footCopyright: "© {year} {name}. موقع تجريبي.",
 };
 
-export const dictionaries: Record<Lang, Dict> = { fr, en, ar };
+export const dictionaries: Record<Lang, Dict> = { fr: { ...fr, ...shopFr }, en: { ...en, ...shopEn }, ar: { ...ar, ...shopAr } };
+
+/** Choisit « un » ou « plusieurs » : plural(t.itemsOne, t.itemsMany, 3, { count: 3 }) */
+export const plural = (one: string, many: string, n: number, vars: Record<string, string | number> = {}) => fmt(n === 1 ? one : many, { count: n, ...vars });
+
+/** Locale des dates et nombres selon la langue. */
+export const dateLocale: Record<Lang, string> = { fr: "fr-FR", en: "en-GB", ar: "ar-TN-u-nu-latn" };

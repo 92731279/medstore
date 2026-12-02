@@ -1,7 +1,8 @@
 import { Check, ClipboardCheck, PackageCheck, Truck, XCircle, type LucideIcon } from "lucide-react";
+import { dateLocale } from "@/lib/i18n";
+import { getDict } from "@/lib/i18n-server";
 import type { Fulfillment, OrderStatus } from "@/lib/types";
 
-const fmt = (d: Date) => d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
 /** Ajoute des jours ouvrables (hors dimanche, jour de fermeture de la boutique de démo). */
 function addBusinessDays(from: Date, days: number) {
@@ -10,22 +11,24 @@ function addBusinessDays(from: Date, days: number) {
   return d;
 }
 
-export function OrderTimeline({ status, fulfillment, createdAt }: { status: OrderStatus; fulfillment: Fulfillment; createdAt: string }) {
+export async function OrderTimeline({ status, fulfillment, createdAt }: { status: OrderStatus; fulfillment: Fulfillment; createdAt: string }) {
+  const { t, lang } = await getDict();
+  const fmtDate = (d: Date) => d.toLocaleDateString(dateLocale[lang], { weekday: "long", day: "numeric", month: "long" });
   if (status === "CANCELLED")
-    return <p role="status" className="mt-8 flex items-center justify-center gap-2 rounded-2xl bg-destructive/10 p-4 text-sm font-semibold text-destructive"><XCircle className="size-5" />Cette commande a été annulée.</p>;
+    return <p role="status" className="mt-8 flex items-center justify-center gap-2 rounded-2xl bg-destructive/10 p-4 text-sm font-semibold text-destructive"><XCircle className="size-5" />{t.cancelledNote}</p>;
 
   const pickup = fulfillment === "PICKUP";
   const steps: [LucideIcon, string, string][] = [
-    [ClipboardCheck, "Commande reçue", "Nous l'avons bien enregistrée."],
-    [PackageCheck, "En préparation", "Nous préparons vos articles."],
-    [pickup ? PackageCheck : Truck, pickup ? "Prête au retrait" : "Livrée", pickup ? "Retrait en agence, paiement sur place." : "Paiement à la réception."],
+    [ClipboardCheck, t.tlReceived, t.tlReceivedD],
+    [PackageCheck, t.tlPrep, t.tlPrepD],
+    [pickup ? PackageCheck : Truck, pickup ? t.tlReady : t.tlDelivered, pickup ? t.tlReadyD : t.tlDeliveredD],
   ];
   const current = status === "DELIVERED" ? 2 : status === "PREPARING" ? 1 : 0;
   const created = new Date(createdAt);
 
   return (
-    <section aria-label="Suivi de la commande" className="mt-10 rounded-2xl border border-border bg-card p-6">
-      <h2 className="font-extrabold">Suivi de votre commande</h2>
+    <section aria-label={t.trackTitle} className="mt-10 rounded-2xl border border-border bg-card p-6">
+      <h2 className="font-extrabold">{t.trackTitle}</h2>
       <ol className="mt-6 grid gap-6 sm:grid-cols-3">
         {steps.map(([Icon, title, text], i) => {
           const done = i < current || status === "DELIVERED";
@@ -42,7 +45,7 @@ export function OrderTimeline({ status, fulfillment, createdAt }: { status: Orde
       </ol>
       {status !== "DELIVERED" && !pickup && (
         <p className="mt-6 rounded-xl bg-secondary p-3 text-center text-sm">
-          Livraison estimée entre le <strong>{fmt(addBusinessDays(created, 1))}</strong> et le <strong>{fmt(addBusinessDays(created, 3))}</strong>.
+          {t.estA}<strong>{fmtDate(addBusinessDays(created, 1))}</strong>{t.estB}<strong>{fmtDate(addBusinessDays(created, 3))}</strong>{t.estC}
         </p>
       )}
     </section>

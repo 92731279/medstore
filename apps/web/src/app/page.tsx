@@ -7,6 +7,7 @@ import { EventsSection } from "@/components/site/EventsSection";
 import { VideoBand } from "@/components/site/VideoBand";
 import { HeroShowcase } from "@/components/site/HeroShowcase";
 import { ProductCard } from "@/components/site/ProductCard";
+import { categoryDescription, categoryName } from "@/lib/catalog-i18n";
 import { JsonLd } from "@/components/site/JsonLd";
 import { absoluteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -77,8 +78,8 @@ export default async function HomePage() {
             return (
               <Link key={c.slug} href={`/produits?category=${c.slug}`} className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 transition hover:-translate-y-1 hover:border-accent hover:shadow-soft">
                 <span className="grid size-11 place-items-center rounded-xl bg-secondary text-primary transition group-hover:bg-accent group-hover:text-accent-foreground"><Icon className="size-5" /></span>
-                <h3 className="mt-4 font-bold leading-snug">{c.name}</h3>
-                <p className="mt-1 text-xs text-muted-foreground">{c.description}</p>
+                <h3 className="mt-4 font-bold leading-snug">{categoryName(lang, c.slug, c.name)}</h3>
+                <p className="mt-1 text-xs text-muted-foreground">{categoryDescription(lang, c)}</p>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={c.image} alt="" loading="lazy" className="mt-4 h-28 w-full object-contain transition duration-500 group-hover:scale-110" />
               </Link>

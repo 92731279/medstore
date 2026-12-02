@@ -3,11 +3,12 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "./Logo";
 import { site } from "@/lib/site";
 import { fmt } from "@/lib/i18n";
+import { categoryName } from "@/lib/catalog-i18n";
 import { getDict } from "@/lib/i18n-server";
 import type { Category } from "@/lib/types";
 
 export async function SiteFooter({ categories }: { categories: Category[] }) {
-  const { t } = await getDict();
+  const { t, lang } = await getDict();
   return (
     <footer id="contact" className="mt-24 border-t border-border bg-card">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
@@ -18,7 +19,7 @@ export async function SiteFooter({ categories }: { categories: Category[] }) {
         <div>
           <h3 className="text-sm font-bold">{t.catEyebrow}</h3>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-            {categories.map((c) => <li key={c.slug}><Link href={`/produits?category=${c.slug}`} className="hover:text-primary">{c.name}</Link></li>)}
+            {categories.map((c) => <li key={c.slug}><Link href={`/produits?category=${c.slug}`} className="hover:text-primary">{categoryName(lang, c.slug, c.name)}</Link></li>)}
           </ul>
         </div>
         <div>
@@ -27,7 +28,7 @@ export async function SiteFooter({ categories }: { categories: Category[] }) {
             <li><Link href="/produits" className="hover:text-primary">{t.navCatalogue}</Link></li>
             <li><Link href="/panier" className="hover:text-primary">{t.cartTitle}</Link></li>
             <li><Link href="/admin" className="hover:text-primary">{t.footAdmin}</Link></li>
-            <li><Link href="/suivi" className="hover:text-primary">Suivre ma commande</Link></li>
+            <li><Link href="/suivi" className="hover:text-primary">{t.trackPageTitle}</Link></li>
             <li><Link href="/livraison" className="hover:text-primary">{t.footDelivery}</Link></li>
             <li><Link href="/conditions-generales-de-vente" className="hover:text-primary">{t.footCgv}</Link></li>
             <li><Link href="/mentions-legales" className="hover:text-primary">{t.footLegal}</Link></li>

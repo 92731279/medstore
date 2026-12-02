@@ -30,7 +30,7 @@ Projet réalisé en solo, avec une société **fictive** (« MedStore Démo ») 
 - Frise de suivi (reçue → en préparation → livrée), délai estimé hors dimanche, page « Suivre ma commande »
 - Alerte « prévenez-moi quand c'est de nouveau en stock » (e-mail automatique au réapprovisionnement)
 - Comptes clients (inscription par e-mail ou téléphone, adresses enregistrées, historique), bouton WhatsApp, annonces et événements
-- FR / AR (écriture de droite à gauche) / EN, mode clair / sombre, vidéo d'accueil, pages légales, bandeau cookies
+- FR / AR (écriture de droite à gauche) / EN sur toute la boutique (catalogue, panier, commande, compte, suivi, contact), mode clair / sombre, vidéo d'accueil, pages légales, bandeau cookies
 
 **Administration**
 - Tableau de bord : chiffre d'affaires, ventes sur 14 jours, produits les plus vendus, stock faible
@@ -92,7 +92,7 @@ Guide pas à pas (Neon + Render + Vercel, gratuit) : **[docs/DEPLOIEMENT.md](doc
 
 ## Pistes d'évolution
 
-Réinitialisation du mot de passe par e-mail · recherche instantanée (Ctrl+K) · demande de devis professionnel · traduction AR/EN des dernières pages · stockage externe des images (Cloudinary/S3) · paiement en ligne.
+Réinitialisation du mot de passe par e-mail · recherche instantanée (Ctrl+K) · demande de devis professionnel · stockage externe des images (Cloudinary/S3) · paiement en ligne.
 
 ---
 _Projet pédagogique : société, produits et prix fictifs._

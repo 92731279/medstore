@@ -7,10 +7,11 @@ import { useCart } from "@/lib/cart";
 import { formatTND } from "@/lib/format";
 import { fmt } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n-client";
+import { productName } from "@/lib/catalog-i18n";
 
 export function CartDrawer() {
   const { drawerOpen: open, closeDrawer, lines, count, subtotal, settings, setQty, remove, deliveryFee, discount, promo } = useCart();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const pathname = usePathname();
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -81,16 +82,16 @@ export function CartDrawer() {
               {lines.map(({ product: p, qty }) => (
                 <li key={p.slug} className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border p-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.image} alt={p.name} className="size-16 rounded-xl bg-muted/40 object-contain p-1.5" />
+                  <img src={p.image} alt={productName(lang, p.slug, p.name)} className="size-16 rounded-xl bg-muted/40 object-contain p-1.5" />
                   <div className="min-w-0">
-                    <Link href={`/produits/${p.slug}`} className="line-clamp-2 text-sm font-bold leading-snug hover:text-primary">{p.name}</Link>
+                    <Link href={`/produits/${p.slug}`} className="line-clamp-2 text-sm font-bold leading-snug hover:text-primary">{productName(lang, p.slug, p.name)}</Link>
                     <div className="mt-2 flex items-center gap-2">
                       <div className="flex items-center rounded-full border border-border">
                         <button aria-label={t.decrease} onClick={() => setQty(p.slug, qty - 1)} className="grid size-7 place-items-center"><Minus className="size-3" /></button>
                         <span className="w-6 text-center text-xs font-bold">{qty}</span>
                         <button aria-label={t.increase} onClick={() => setQty(p.slug, qty + 1)} className="grid size-7 place-items-center"><Plus className="size-3" /></button>
                       </div>
-                      <button onClick={() => remove(p.slug)} aria-label={fmt(t.removeItem, { name: p.name })} className="grid size-7 place-items-center rounded-full text-muted-foreground hover:text-destructive"><Trash2 className="size-4" /></button>
+                      <button onClick={() => remove(p.slug)} aria-label={fmt(t.removeItem, { name: productName(lang, p.slug, p.name) })} className="grid size-7 place-items-center rounded-full text-muted-foreground hover:text-destructive"><Trash2 className="size-4" /></button>
                     </div>
                   </div>
                   <p className="text-sm font-extrabold text-primary">{formatTND(p.price * qty)}</p>

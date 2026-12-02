@@ -6,6 +6,7 @@ import { AddToCartButton } from "./AddToCartButton";
 import { discountPercent, formatTND } from "@/lib/format";
 import { fmt } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n-client";
+import { productName } from "@/lib/catalog-i18n";
 import type { Product } from "@/lib/types";
 
 /**
@@ -14,7 +15,7 @@ import type { Product } from "@/lib/types";
  * à la souris, pastilles flottantes, et bouton « Ajouter » relié au panier en tiroir.
  */
 export function HeroShowcase({ products }: { products: Product[] }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -64,7 +65,7 @@ export function HeroShowcase({ products }: { products: Product[] }) {
             {products.map((x, idx) => (
               <div key={x.id} aria-hidden={idx !== i} className={`absolute inset-0 transition-all duration-700 ease-out ${idx === i ? "scale-100 opacity-100" : "pointer-events-none scale-90 opacity-0"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={x.image} alt={idx === i ? x.name : ""} fetchPriority={idx === 0 ? "high" : "auto"} className="size-full animate-[float_5s_ease-in-out_infinite] object-contain p-10 drop-shadow-xl" />
+                <img src={x.image} alt={idx === i ? productName(lang, x.slug, x.name) : ""} fetchPriority={idx === 0 ? "high" : "auto"} className="size-full animate-[float_5s_ease-in-out_infinite] object-contain p-10 drop-shadow-xl" />
               </div>
             ))}
           </div>
@@ -82,7 +83,7 @@ export function HeroShowcase({ products }: { products: Product[] }) {
           {products.length > 1 && (
             <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">
               {products.map((x, idx) => (
-                <button key={x.id} type="button" onClick={() => setI(idx)} aria-label={fmt(t.seeProduct, { name: x.name })} aria-current={idx === i}
+                <button key={x.id} type="button" onClick={() => setI(idx)} aria-label={fmt(t.seeProduct, { name: productName(lang, x.slug, x.name) })} aria-current={idx === i}
                   className={`h-2 rounded-full transition-all duration-300 ${idx === i ? "w-8 bg-primary" : "w-2 bg-primary/30 hover:bg-primary/60"}`} />
               ))}
             </div>
@@ -93,7 +94,7 @@ export function HeroShowcase({ products }: { products: Product[] }) {
         <div key={p.id} className="flex animate-[fade-up_.45s_ease] items-center justify-between gap-4 border-t border-border bg-card px-5 py-4">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wider text-accent">{p.brand} · {t.productOfTheMoment}</p>
-            <Link href={`/produits/${p.slug}`} className="mt-0.5 block truncate font-bold leading-snug hover:text-primary">{p.name}</Link>
+            <Link href={`/produits/${p.slug}`} className="mt-0.5 block truncate font-bold leading-snug hover:text-primary">{productName(lang, p.slug, p.name)}</Link>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-lg font-extrabold text-primary">{formatTND(p.price)}</span>
               {p.oldPrice && <span className="text-xs text-muted-foreground line-through">{formatTND(p.oldPrice)}</span>}

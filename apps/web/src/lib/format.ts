@@ -1,3 +1,4 @@
+import type { Dict } from "./i18n";
 import type { OrderStatus, StockStatus } from "./types";
 
 export const formatTND = (n: number) =>
@@ -14,3 +15,7 @@ export const discountPercent = (price: number, oldPrice: number) => Math.round((
 /** Same rule as the API (apps/api/src/common/stock.ts): shown to the admin as a live preview. */
 export const LOW_STOCK_THRESHOLD = 5;
 export const stockFromQuantity = (q: number): StockStatus => (q <= 0 ? "ON_ORDER" : q <= LOW_STOCK_THRESHOLD ? "LOW" : "IN");
+
+/** Libellés traduits (les tables ci-dessus restent utilisées par l'admin, en français). */
+export const stockText = (t: Dict, s: StockStatus) => (s === "IN" ? t.inStock : s === "LOW" ? t.lowStock : t.onOrder);
+export const statusText = (t: Dict, s: OrderStatus) => t[`st${s}` as "stPENDING"];

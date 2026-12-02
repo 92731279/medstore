@@ -2,9 +2,11 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { RotateCcw, Search, SlidersHorizontal } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
+import { categoryName } from "@/lib/catalog-i18n";
+import { useI18n } from "@/lib/i18n-client";
 import type { Category } from "@/lib/types";
 
-const sorts = { pertinence: "Pertinence", "prix-asc": "Prix croissant", "prix-desc": "Prix décroissant", note: "Mieux notés" } as const;
+const sortKeys = { pertinence: "sortRelevance", "prix-asc": "sortPriceAsc", "prix-desc": "sortPriceDesc", note: "sortRated" } as const;
 
 // Filters live in the URL so catalogue pages are shareable and rendered on the server.
 function useCatalogueParams() {
@@ -23,6 +25,7 @@ function useCatalogueParams() {
 
 export function CatalogueSidebar({ categories, brands, total }: { categories: Category[]; brands: string[]; total: number }) {
   const { sp, set, reset } = useCatalogueParams();
+  const { t, lang } = useI18n();
   const cat = sp.get("category") ?? "";
   const brand = sp.get("brand") ?? "";
   const inStock = sp.get("inStock") === "1";
@@ -30,36 +33,37 @@ export function CatalogueSidebar({ categories, brands, total }: { categories: Ca
 
   return (
     <aside className="h-fit space-y-6 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-32">
-      <div className="flex items-center gap-2 font-bold"><SlidersHorizontal className="size-4 text-accent" />Filtres</div>
+      <div className="flex items-center gap-2 font-bold"><SlidersHorizontal className="size-4 text-accent" />{t.filters}</div>
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Catégories</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t.categoriesLabel}</p>
         <ul className="mt-3 space-y-1 text-sm">
-          <li><button onClick={() => set({ category: "" })} className={`w-full rounded-lg px-3 py-2 text-left font-semibold transition ${!cat ? "bg-secondary text-primary" : "hover:bg-muted"}`}>Toutes les catégories <span className="float-right text-muted-foreground">{total}</span></button></li>
+          <li><button onClick={() => set({ category: "" })} className={`w-full rounded-lg px-3 py-2 text-left font-semibold transition ${!cat ? "bg-secondary text-primary" : "hover:bg-muted"}`}>{t.allCategories} <span className="float-right text-muted-foreground">{total}</span></button></li>
           {categories.map((c) => (
-            <li key={c.slug}><button onClick={() => set({ category: c.slug })} className={`w-full rounded-lg px-3 py-2 text-left font-semibold transition ${cat === c.slug ? "bg-secondary text-primary" : "hover:bg-muted"}`}>{c.name} <span className="float-right text-muted-foreground">{c.productCount}</span></button></li>
+            <li key={c.slug}><button onClick={() => set({ category: c.slug })} className={`w-full rounded-lg px-3 py-2 text-left font-semibold transition ${cat === c.slug ? "bg-secondary text-primary" : "hover:bg-muted"}`}>{categoryName(lang, c.slug, c.name)} <span className="float-right text-muted-foreground">{c.productCount}</span></button></li>
           ))}
         </ul>
       </div>
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Marques</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t.brandsLabel}</p>
         <ul className="mt-3 space-y-1 text-sm">
           {brands.map((b) => (
             <li key={b}><label className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 hover:bg-muted"><input type="radio" name="brand" checked={brand === b} onChange={() => set({ brand: b })} className="accent-primary" />{b}</label></li>
           ))}
-          {brand && <li><button onClick={() => set({ brand: "" })} className="px-3 py-1 text-xs font-bold text-primary hover:underline">Toutes les marques</button></li>}
+          {brand && <li><button onClick={() => set({ brand: "" })} className="px-3 py-1 text-xs font-bold text-primary hover:underline">{t.allBrands}</button></li>}
         </ul>
       </div>
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Disponibilité</p>
-        <label className="mt-3 flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-sm hover:bg-muted"><input type="checkbox" checked={inStock} onChange={(e) => set({ inStock: e.target.checked ? "1" : "" })} className="accent-primary" />Disponible immédiatement</label>
+        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t.availability}</p>
+        <label className="mt-3 flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-sm hover:bg-muted"><input type="checkbox" checked={inStock} onChange={(e) => set({ inStock: e.target.checked ? "1" : "" })} className="accent-primary" />{t.availableNow}</label>
       </div>
-      {hasFilters && <button onClick={reset} className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-border py-2 text-sm font-bold transition hover:border-primary hover:text-primary"><RotateCcw className="size-4" />Réinitialiser</button>}
+      {hasFilters && <button onClick={reset} className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-border py-2 text-sm font-bold transition hover:border-primary hover:text-primary"><RotateCcw className="size-4" />{t.resetBtn}</button>}
     </aside>
   );
 }
 
 export function CatalogueToolbar() {
   const { sp, set, pending } = useCatalogueParams();
+  const { t } = useI18n();
   const urlQ = sp.get("q") ?? "";
   const [q, setQ] = useState(urlQ);
 
@@ -77,10 +81,10 @@ export function CatalogueToolbar() {
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center" aria-busy={pending}>
       <div className="relative flex-1">
         <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher dans le catalogue…" aria-label="Rechercher dans le catalogue" className="h-11 w-full rounded-full border border-input bg-card ps-9 pe-4 text-sm outline-hidden focus:ring-3 focus:ring-ring/20" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.searchCatalogue} aria-label={t.searchCatalogue} className="h-11 w-full rounded-full border border-input bg-card ps-9 pe-4 text-sm outline-hidden focus:ring-3 focus:ring-ring/20" />
       </div>
-      <select aria-label="Trier" value={sp.get("sort") ?? "pertinence"} onChange={(e) => set({ sort: e.target.value === "pertinence" ? "" : e.target.value })} className="h-11 rounded-full border border-input bg-card px-4 text-sm font-semibold outline-hidden">
-        {Object.entries(sorts).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+      <select aria-label={t.sortLabel} value={sp.get("sort") ?? "pertinence"} onChange={(e) => set({ sort: e.target.value === "pertinence" ? "" : e.target.value })} className="h-11 rounded-full border border-input bg-card px-4 text-sm font-semibold outline-hidden">
+        {Object.entries(sortKeys).map(([k, v]) => <option key={k} value={k}>{t[v]}</option>)}
       </select>
     </div>
   );
@@ -88,5 +92,6 @@ export function CatalogueToolbar() {
 
 export function ResetFiltersButton() {
   const { reset } = useCatalogueParams();
-  return <button onClick={reset} className="mt-5 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition hover:bg-primary/90">Réinitialiser les filtres</button>;
+  const { t } = useI18n();
+  return <button onClick={reset} className="mt-5 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition hover:bg-primary/90">{t.resetFilters}</button>;
 }

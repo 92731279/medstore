@@ -78,6 +78,7 @@ export const shopFr = {
   j3t: "Recevoir", j3d: "Livraison en 24–72 h partout en Tunisie, ou retrait gratuit à Tunis.",
   jShop: "MedStore", jHome: "Chez vous", jDelivered: "Livré", jHours: "24–72 h", jPause: "Mettre l'animation en pause", jPlay: "Reprendre l'animation",
   jStepAria: "Étape {n} : {title}",
+  musicOn: "Activer la musique douce", musicOff: "Couper la musique",
 };
 export type ShopDict = Record<keyof typeof shopFr, string>;
 
@@ -146,6 +147,7 @@ export const shopEn: ShopDict = {
   j3t: "Receive", j3d: "Delivery in 24–72 h across Tunisia, or free pickup in Tunis.",
   jShop: "MedStore", jHome: "Your home", jDelivered: "Delivered", jHours: "24–72 h", jPause: "Pause the animation", jPlay: "Resume the animation",
   jStepAria: "Step {n}: {title}",
+  musicOn: "Turn on soft music", musicOff: "Turn music off",
 };
 
 export const shopAr: ShopDict = {
@@ -213,4 +215,5 @@ export const shopAr: ShopDict = {
   j3t: "استلم", j3d: "توصيل في 24–72 ساعة في كامل تونس، أو استلام مجاني في تونس العاصمة.",
   jShop: "MedStore", jHome: "عندك", jDelivered: "تم التسليم", jHours: "24–72 ساعة", jPause: "إيقاف الحركة مؤقتاً", jPlay: "استئناف الحركة",
   jStepAria: "الخطوة {n}: {title}",
+  musicOn: "تشغيل موسيقى هادئة", musicOff: "إيقاف الموسيقى",
 };

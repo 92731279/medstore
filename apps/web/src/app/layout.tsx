@@ -12,6 +12,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { DemoBanner } from "@/components/site/DemoBanner";
 import { WhatsAppButton } from "@/components/site/WhatsAppButton";
+import { MusicToggle } from "@/components/site/MusicToggle";
 import { CookieNotice } from "@/components/site/CookieNotice";
 import { CartDrawer } from "@/components/site/CartDrawer";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -64,6 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
           <CartDrawer />
           <WhatsAppButton />
+          <MusicToggle />
           <CookieNotice />
           <Toaster position="top-center" />
         </CartProvider>

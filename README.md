@@ -30,7 +30,7 @@ Projet réalisé en solo, avec une société **fictive** (« MedStore Démo ») 
 - Frise de suivi (reçue → en préparation → livrée), délai estimé hors dimanche, page « Suivre ma commande »
 - Alerte « prévenez-moi quand c'est de nouveau en stock » (e-mail automatique au réapprovisionnement)
 - Comptes clients (inscription par e-mail ou téléphone, adresses enregistrées, historique), bouton WhatsApp, annonces et événements
-- FR / AR (écriture de droite à gauche) / EN sur toute la boutique (catalogue, panier, commande, compte, suivi, contact), mode clair / sombre, parcours animé « Choisir, commander, recevoir », pages légales, bandeau cookies
+- FR / AR (écriture de droite à gauche) / EN sur toute la boutique (catalogue, panier, commande, compte, suivi, contact), mode clair / sombre, parcours animé « Choisir, commander, recevoir », musique d'ambiance douce générée en code (bouton, éteinte par défaut), pages légales, bandeau cookies
 
 **Administration**
 - Tableau de bord : chiffre d'affaires, ventes sur 14 jours, produits les plus vendus, stock faible

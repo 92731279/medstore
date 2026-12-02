@@ -7,3 +7,6 @@ dist
 apps/api/src/generated
 coverage
 apps/api/uploads
+
+# Dossier source des photos (les photos utilisées sont copiées dans apps/web/public)
+img

@@ -3,7 +3,8 @@
 E-commerce complet (Tunisie) : catalogue, panier, commande à la livraison, comptes clients, suivi de commande, back-office d'administration, 3 langues (FR / AR avec RTL / EN) et mode sombre.
 Projet réalisé en solo, avec une société **fictive** (« MedStore Démo ») : aucune commande réelle n'est traitée.
 
-> **Démo en ligne** : _à renseigner après déploiement_ · **Admin** : `/admin` (identifiants de démo fournis sur demande)
+**Démo en ligne** : https://medstore-vert.vercel.app. Puis git add README.md, git commit -m "lien demo", git push·
+ **Admin** : `/admin` (identifiants de démo fournis sur demande)
 
 ![Accueil](docs/screenshots/01-accueil.jpg)
 

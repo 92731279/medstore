@@ -4,6 +4,7 @@ import * as bcrypt from "bcryptjs";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { stockFromQuantity } from "../src/common/stock";
 import { categories, products } from "./seed-data";
+import { imageUrl } from "./image-files";
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 const RESET = process.argv.includes("--reset-catalogue");
@@ -13,8 +14,8 @@ async function main() {
   for (const [i, c] of categories.entries()) {
     const row = await prisma.category.upsert({
       where: { slug: c.slug },
-      update: { name: c.name, description: c.description, image: c.image, sortOrder: i },
-      create: { ...c, sortOrder: i },
+      update: { name: c.name, description: c.description, image: imageUrl("categories", c.slug, c.image), sortOrder: i },
+      create: { ...c, image: imageUrl("categories", c.slug, c.image), sortOrder: i },
     });
     cats.set(c.slug, row.id);
   }
@@ -32,7 +33,7 @@ async function main() {
     const specs = [["Marque", p.brand], ["Référence", p.reference], ["Catégorie", categoryName], ...p.specs];
     // Prices and quantities are only written on creation: re-running the seed must not overwrite edits made in /admin.
     const base = {
-      name: p.name, brand: p.brand, short: p.short, description: p.description, image: `/products/${p.slug}.svg`,
+      name: p.name, brand: p.brand, short: p.short, description: p.description, image: imageUrl("products", p.slug, `/products/${p.slug}.svg`),
       rating: "0", featured: !!p.featured, sortOrder: i, specs, categoryId: cats.get(p.category)!, reference: p.reference,
     };
     const money = { price: p.price.toFixed(3), oldPrice: p.oldPrice?.toFixed(3) ?? null, quantity: p.quantity, stock: stockFromQuantity(p.quantity) };

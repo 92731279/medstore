@@ -14,6 +14,7 @@
     "db:seed:fresh": "tsx prisma/seed.ts --reset-catalogue",
     "db:seed:demo": "tsx prisma/seed-demo.ts",
     "db:seed:demo:reset": "tsx prisma/seed-demo.ts --reset",
+    "db:images": "tsx prisma/import-images.ts",
     "db:studio": "prisma studio",
     "test": "jest"
   },

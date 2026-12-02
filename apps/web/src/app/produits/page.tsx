@@ -5,12 +5,23 @@ import { getBrands, getCategories, getProducts } from "@/lib/api";
 import { ProductCard } from "@/components/site/ProductCard";
 import { CatalogueSidebar, CatalogueToolbar, ResetFiltersButton } from "@/components/site/CatalogueControls";
 
-export const metadata: Metadata = {
-  title: "Catalogue",
-  description: "Parcourez notre catalogue de matériel médical : diagnostic, mobilier, mobilité, consommables et protection.",
-};
-
 type SP = { q?: string; category?: string; brand?: string; sort?: string; inStock?: string };
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<SP> }): Promise<Metadata> {
+  const sp = await searchParams;
+  const category = sp.category ? (await getCategories().catch(() => [])).find((c) => c.slug === sp.category) : undefined;
+  // Recherches et filtres : utiles pour le visiteur, mais pas à indexer (contenu dupliqué).
+  const filtered = !!(sp.q || sp.brand || sp.sort || sp.inStock);
+  return {
+    title: category ? category.name : "Catalogue",
+    description: category
+      ? `${category.name} : ${category.description}. Livraison en Tunisie, paiement à la livraison.`
+      : "Parcourez notre catalogue de matériel médical : diagnostic, mobilier, mobilité, consommables et protection.",
+    alternates: { canonical: category ? `/produits?category=${category.slug}` : "/produits" },
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+  };
+}
+
 
 export default async function CataloguePage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;

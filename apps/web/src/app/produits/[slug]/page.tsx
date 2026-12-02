@@ -6,6 +6,9 @@ import { getProduct } from "@/lib/api";
 import { FavoriteButton } from "@/components/site/FavoriteButton";
 import { StockAlertForm } from "@/components/site/StockAlertForm";
 import { whatsappLink } from "@/lib/whatsapp";
+import { JsonLd } from "@/components/site/JsonLd";
+import { absoluteUrl } from "@/lib/seo";
+import { site } from "@/lib/site";
 import { formatTND, stockLabel } from "@/lib/format";
 import { ProductCard } from "@/components/site/ProductCard";
 import { ProductGallery, ProductPurchase, ProductTabs } from "@/components/site/ProductDetail";
@@ -13,9 +16,20 @@ import { ProductGallery, ProductPurchase, ProductTabs } from "@/components/site/
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const data = await getProduct((await params).slug);
+  const slug = (await params).slug;
+  const data = await getProduct(slug);
   if (!data) return { title: "Produit introuvable", robots: { index: false } };
-  return { title: data.product.name, description: data.product.short, openGraph: { title: data.product.name, description: data.product.short, type: "website" } };
+  const { product } = data;
+  const description = product.short || product.description.slice(0, 160);
+  // WhatsApp/Facebook n'affichent pas les SVG (visuels provisoires) : on garde alors l'image de partage du site.
+  const photo = /\.svg$/i.test(product.image) ? [] : [{ url: product.image, alt: product.name }];
+  return {
+    title: product.name,
+    description,
+    alternates: { canonical: `/produits/${product.slug}` },
+    openGraph: { type: "website", title: product.name, description, url: `/produits/${product.slug}`, images: photo },
+    twitter: { card: "summary_large_image", title: product.name, description, images: photo.map((i) => i.url) },
+  };
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -23,8 +37,29 @@ export default async function ProductPage({ params }: Props) {
   if (!data) notFound();
   const { product, related } = data;
 
+  const availability = product.stock === "ON_ORDER" ? "https://schema.org/BackOrder" : product.stock === "LOW" ? "https://schema.org/LimitedAvailability" : "https://schema.org/InStock";
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product", name: product.name, description: product.description, sku: product.reference, image: absoluteUrl(product.image),
+        brand: { "@type": "Brand", name: product.brand }, category: product.categoryName,
+        offers: { "@type": "Offer", url: absoluteUrl(`/produits/${product.slug}`), priceCurrency: "TND", price: product.price.toFixed(3), availability, itemCondition: "https://schema.org/NewCondition", seller: { "@type": "Organization", name: site.name } },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Accueil", item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 2, name: product.categoryName, item: absoluteUrl(`/produits?category=${product.category}`) },
+          { "@type": "ListItem", position: 3, name: product.name, item: absoluteUrl(`/produits/${product.slug}`) },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <JsonLd data={jsonLd} />
       <nav className="text-sm text-muted-foreground"><Link href="/" className="hover:text-primary">Accueil</Link> / <Link href={`/produits?category=${product.category}`} className="hover:text-primary">{product.categoryName}</Link> / <span className="text-foreground">{product.name}</span></nav>
       <div className="mt-6 grid gap-10 lg:grid-cols-2">
         <ProductGallery image={product.image} name={product.name} />

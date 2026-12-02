@@ -90,6 +90,7 @@ npm run db:seed:demo -w apps/api       # commandes, codes promo et annonces d'ex
 | `API_URL` | `https://medstore-api-xxxx.onrender.com/api` (avec `/api` à la fin) |
 | `INTERNAL_API_KEY` | **la même** valeur que sur Render |
 | `NEXT_PUBLIC_DEMO` | `true` (garde le bandeau « site de démonstration ») |
+| `NEXT_PUBLIC_SITE_URL` | l'adresse du site, ex. `https://medstore-vert.vercel.app` (sitemap et aperçus de partage ; redéployer après l'avoir ajoutée) |
 
 4. **Deploy**. Vous obtenez `https://medstore-xxx.vercel.app`.
 

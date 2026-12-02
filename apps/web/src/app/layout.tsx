@@ -6,6 +6,7 @@ import { getLang } from "@/lib/i18n-server";
 import { I18nProvider } from "@/lib/i18n-client";
 import { getAnnouncements, getCategories, getSettings } from "@/lib/api";
 import { site } from "@/lib/site";
+import { siteUrl } from "@/lib/seo";
 import { getCustomerToken } from "@/lib/session";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
@@ -19,10 +20,17 @@ import "./globals.css";
 // Data comes from the API at request time (cached briefly via fetch), so `next build` does not need the API.
 export const dynamic = "force-dynamic";
 
+const description = "Matériel de diagnostic, mobilier médical, aides à la mobilité et consommables. Livraison partout en Tunisie, paiement à la livraison.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: { default: `${site.name} — Équipement médical en Tunisie`, template: `%s — ${site.name}` },
-  description: "Matériel de diagnostic, mobilier médical, aides à la mobilité et consommables. Livraison partout en Tunisie, paiement à la livraison.",
+  description,
+  applicationName: site.name,
+  alternates: { canonical: "./" },
   icons: { icon: "/favicon.svg" },
+  openGraph: { type: "website", siteName: site.name, locale: "fr_TN", title: `${site.name} — Équipement médical en Tunisie`, description },
+  twitter: { card: "summary_large_image", title: `${site.name} — Équipement médical en Tunisie`, description },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

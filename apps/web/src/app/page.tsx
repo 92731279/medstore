@@ -7,6 +7,9 @@ import { EventsSection } from "@/components/site/EventsSection";
 import { VideoBand } from "@/components/site/VideoBand";
 import { HeroShowcase } from "@/components/site/HeroShowcase";
 import { ProductCard } from "@/components/site/ProductCard";
+import { JsonLd } from "@/components/site/JsonLd";
+import { absoluteUrl } from "@/lib/seo";
+import { site } from "@/lib/site";
 
 const catIcons: Record<string, LucideIcon> = { diagnostic: Stethoscope, mobilier: Armchair, mobilite: Accessibility, consommables: Package, protection: HardHat };
 
@@ -25,8 +28,17 @@ export default async function HomePage() {
     [Headset, t.r4t, t.r4d],
   ];
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "Organization", name: site.name, url: absoluteUrl("/"), logo: absoluteUrl("/favicon.svg"), description: site.tagline, email: site.email, telephone: site.phone, address: { "@type": "PostalAddress", streetAddress: site.city, addressLocality: "Tunis", postalCode: "1002", addressCountry: "TN" } },
+      { "@type": "WebSite", name: site.name, url: absoluteUrl("/"), inLanguage: ["fr", "ar", "en"], potentialAction: { "@type": "SearchAction", target: `${absoluteUrl("/produits")}?q={search_term_string}`, "query-input": "required name=search_term_string" } },
+    ],
+  };
+
   return (
     <>
+      <JsonLd data={jsonLd} />
       <section className="relative overflow-hidden bg-hero">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:py-24">
           <div className="relative z-10">

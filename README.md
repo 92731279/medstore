@@ -3,8 +3,7 @@
 E-commerce complet (Tunisie) : catalogue, panier, commande à la livraison, comptes clients, suivi de commande, back-office d'administration, 3 langues (FR / AR avec RTL / EN) et mode sombre.
 Projet réalisé en solo, avec une société **fictive** (« MedStore Démo ») : aucune commande réelle n'est traitée.
 
-**Démo en ligne** : https://medstore-vert.vercel.app. Puis git add README.md, git commit -m "lien demo", git push·
- **Admin** : `/admin` (identifiants de démo fournis sur demande)
+> **Démo en ligne** : _à renseigner après déploiement_ · **Admin** : `/admin` (identifiants de démo fournis sur demande)
 
 ![Accueil](docs/screenshots/01-accueil.jpg)
 
@@ -59,24 +58,6 @@ docs/    DEPLOIEMENT.md, captures
 render.yaml · .github/workflows/ci.yml
 ```
 
-**MedStore** est une application e-commerce conçue pour simplifier l'achat et la gestion des équipements et matériels médicaux.
-
-La plateforme s'adresse aussi bien aux professionnels de santé qu'aux particuliers. Elle propose une expérience d'achat intuitive permettant de découvrir les produits disponibles, consulter leurs caractéristiques, ajouter des articles au panier et passer des commandes.
-
-MedStore comprend également un espace d'administration permettant de gérer le catalogue, les catégories, les stocks et les commandes.
-
-**L'objectif du projet :** proposer une solution numérique moderne, accessible et pratique pour faciliter la commercialisation des équipements médicaux.
-
-### Fonctionnalités principales
-- Consultation et recherche de produits médicaux.
-- Filtrage et tri du catalogue.
-- Consultation des fiches produits.
-- Gestion du panier et validation des commandes.
-- Gestion des produits, catégories et stocks.
-- Administration et suivi des commandes.
-- Notifications par e-mail.
-## Démarrage
-
 ## Choix techniques et sécurité
 
 - **Prix recalculés côté serveur** en millimes (entiers) : le navigateur n'envoie que le produit et la quantité, jamais un prix.
@@ -84,6 +65,7 @@ MedStore comprend également un espace d'administration permettant de gérer le 
 - **Authentification** : JWT en cookie `httpOnly`, mots de passe hachés (bcrypt) ; deux espaces (admin / client) aux secrets distincts, donc jetons non interchangeables.
 - **Limitation de débit** (connexion, inscription, codes promo, contact) par visiteur réel, même derrière un proxy (clé interne + IP transmise, falsification ignorée).
 - Validation stricte des entrées (`class-validator`), Helmet, CORS restreint, messages d'erreur génériques pour les codes promo et les connexions.
+- **SEO** : métadonnées par page, sitemap dynamique, robots.txt, aperçus de partage, données structurées schema.org (voir [docs/SEO.md](docs/SEO.md))
 - 29 tests Jest (prix, promos, comptes, limitation de débit, e-mails) + CI GitHub Actions.
 
 ## Lancer en local
@@ -110,6 +92,7 @@ Guide pas à pas (Neon + Render + Vercel, gratuit) : **[docs/DEPLOIEMENT.md](doc
 
 ## Pistes d'évolution
 
-Réinitialisation du mot de passe par e-mail · recherche instantanée (Ctrl+K) · demande de devis professionnel · SEO (sitemap, données structurées) · traduction AR/EN des dernières pages · stockage externe des images (Cloudinary/S3) · paiement en ligne.
+Réinitialisation du mot de passe par e-mail · recherche instantanée (Ctrl+K) · demande de devis professionnel · traduction AR/EN des dernières pages · stockage externe des images (Cloudinary/S3) · paiement en ligne.
 
+---
 _Projet pédagogique : société, produits et prix fictifs._

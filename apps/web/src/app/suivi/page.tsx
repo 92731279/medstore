@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PackageSearch } from "lucide-react";
 
-export const metadata: Metadata = { title: "Suivre ma commande" };
+export const metadata: Metadata = { title: "Suivre ma commande", robots: { index: false, follow: false } };
 
 async function track(form: FormData) {
   "use server";

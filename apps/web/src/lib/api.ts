@@ -85,6 +85,10 @@ export const customerRegister = (b: { firstName: string; lastName: string; email
   request<Session>("/account/register", { method: "POST", body: JSON.stringify(b) });
 export const customerLogin = (identifier: string, password: string) =>
   request<Session>("/account/login", { method: "POST", body: JSON.stringify({ identifier, password }) });
+export const customerForgot = (email: string) =>
+  request<{ ok: true }>("/account/forgot", { method: "POST", body: JSON.stringify({ email }) });
+export const customerReset = (token: string, password: string) =>
+  request<{ ok: true }>("/account/reset", { method: "POST", body: JSON.stringify({ token, password }) });
 export const customerMe = (token: string) => request<CustomerProfile>("/account/me", { token });
 export const customerOrders = (token: string) => request<Order[]>("/account/orders", { token });
 export const customerUpdate = (token: string, b: { firstName: string; lastName: string; phone: string }) =>

@@ -40,3 +40,12 @@ export class AddressDto {
   @Matches(/^\d{4}$/, { message: "Code postal : 4 chiffres" }) postalCode: string;
   @IsOptional() @IsBoolean() isDefault?: boolean;
 }
+
+export class ForgotPasswordDto {
+  @Transform(lower) @IsEmail() @MaxLength(120) email: string;
+}
+
+export class ResetPasswordDto {
+  @IsString() @MinLength(20) @MaxLength(200) token: string;
+  @IsString() @MinLength(8, { message: PASSWORD_MSG }) @MaxLength(100) password: string;
+}

@@ -96,3 +96,12 @@ export function backInStock(p: { name: string; slug: string }, shop: Shop): Mail
     html: `<div style="font-family:system-ui,sans-serif;max-width:560px"><h2 style="color:${BRAND}">Il est de retour !</h2><p style="line-height:1.5">« ${esc(p.name)} » est de nouveau disponible chez ${esc(shop.name)}.</p><p><a href="${esc(url)}" style="background:${BRAND};color:#fff;padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:700">Voir le produit</a></p></div>`,
   };
 }
+
+export function passwordReset(link: string, firstName: string, shop: Shop): Mail {
+  const name = firstName || "";
+  return {
+    subject: `[${shop.name}] Réinitialisation de votre mot de passe`,
+    text: `Bonjour ${name},\n\nVous avez demandé à changer votre mot de passe. Ce lien est valable 1 heure et ne peut servir qu'une fois :\n\n${link}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez simplement ce message : votre mot de passe reste inchangé.\n\n${shop.name} - ${shop.phone}`,
+    html: layout(shop, "Changer votre mot de passe", `<p style="line-height:1.5">Bonjour ${esc(name)},</p><p style="line-height:1.5">Vous avez demandé à changer votre mot de passe. Ce lien est valable <b>1 heure</b> et ne peut servir qu'une fois.</p><p><a href="${esc(link)}" style="background:${BRAND};color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:700;display:inline-block">Choisir un nouveau mot de passe</a></p><p style="color:#667;font-size:13px;line-height:1.5">Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur :<br>${esc(link)}</p><p style="color:#667;font-size:13px">Vous n'êtes pas à l'origine de cette demande ? Ignorez ce message : votre mot de passe reste inchangé.</p>`),
+  };
+}

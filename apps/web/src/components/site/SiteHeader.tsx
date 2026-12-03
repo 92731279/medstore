@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { OPEN_SEARCH_EVENT } from "./CommandSearch";
 import { useFavorites } from "@/lib/favorites";
 import { useCart } from "@/lib/cart";
 import { formatTND } from "@/lib/format";
@@ -50,7 +51,8 @@ export function SiteHeader({ settings, loggedIn = false }: { settings: ShopSetti
         </nav>
         <form onSubmit={submit} className="relative ms-auto hidden max-w-sm flex-1 md:block">
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} aria-label={t.searchAria} className={searchInput} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} onFocus={(e) => { e.currentTarget.blur(); window.dispatchEvent(new Event(OPEN_SEARCH_EVENT)); }} placeholder={t.search} aria-label={t.searchAria} className={searchInput} />
+          <kbd className="pointer-events-none absolute end-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-border bg-card px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground lg:block" dir="ltr">Ctrl K</kbd>
         </form>
         <div className="ms-auto flex items-center gap-1 md:ms-0">
           <LanguageSwitcher />

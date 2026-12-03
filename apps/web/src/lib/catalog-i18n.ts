@@ -111,3 +111,7 @@ export const productShort = (lang: Lang, p: { slug: string; name: string; short:
 export const productDescription = (lang: Lang, p: { slug: string; name: string; description: string }) => pick(products, frProducts, lang, p.slug, p.name, "d", p.description);
 export const categoryName = (lang: Lang, slug: string, frName: string) => pick(categories, frCategories, lang, slug, frName, "n", frName);
 export const categoryDescription = (lang: Lang, c: { slug: string; name: string; description: string }) => pick(categories, frCategories, lang, c.slug, c.name, "d", c.description);
+
+/** Noms traduits (EN + AR) d'un produit / d'une catégorie, pour que la recherche trouve aussi « thermometer » ou « ميزان ». */
+export const productSearchNames = (slug: string) => [products[slug]?.en?.n, products[slug]?.ar?.n].filter(Boolean) as string[];
+export const categorySearchNames = (slug: string) => [categories[slug]?.en?.n, categories[slug]?.ar?.n].filter(Boolean) as string[];

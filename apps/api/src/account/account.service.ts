@@ -2,6 +2,8 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException, 
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import * as bcrypt from "bcryptjs";
+import { createHash, randomBytes } from "node:crypto";
+import { MailService } from "../mail/mail.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { orderInclude, toOrderDto } from "../common/serializers";
 import { normalizePhone } from "../common/governorates";
@@ -10,6 +12,8 @@ import type { AddressDto, ChangePasswordDto, RegisterDto, UpdateProfileDto } fro
 
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 12);
 const MAX_ADDRESSES = 10;
+const RESET_TTL_MS = 60 * 60 * 1000;
+export const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
 
 export const toCustomerDto = (c: Customer) => ({ id: c.id, email: c.email, phone: c.phone, firstName: c.firstName, lastName: c.lastName });
 const toAddressDto = (a: CustomerAddress) => ({
@@ -22,7 +26,7 @@ export class AccountService {
   /** Secret distinct de celui de l'admin : un jeton client ne peut JAMAIS passer pour un jeton administrateur (et inversement). */
   private readonly secret: string;
 
-  constructor(private readonly prisma: PrismaService, private readonly jwt: JwtService, config: ConfigService) {
+  constructor(private readonly prisma: PrismaService, private readonly jwt: JwtService, config: ConfigService, private readonly mail: MailService) {
     this.secret = `${config.get<string>("JWT_SECRET")}::customer`;
   }
 
@@ -85,6 +89,31 @@ export class AccountService {
     const c = await this.prisma.customer.findUnique({ where: { id } });
     if (!c || !(await bcrypt.compare(dto.current, c.passwordHash))) throw new BadRequestException("Mot de passe actuel incorrect");
     await this.prisma.customer.update({ where: { id }, data: { passwordHash: await bcrypt.hash(dto.next, 12) } });
+    return { ok: true };
+  }
+
+  /** Répond toujours pareil : on ne révèle jamais si un e-mail a un compte. */
+  async forgotPassword(email: string) {
+    const c = await this.prisma.customer.findUnique({ where: { email } });
+    if (c) {
+      const token = randomBytes(32).toString("base64url");
+      await this.prisma.$transaction([
+        this.prisma.passwordReset.deleteMany({ where: { customerId: c.id } }),
+        this.prisma.passwordReset.create({ data: { customerId: c.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + RESET_TTL_MS) } }),
+      ]);
+      this.mail.passwordReset(c.email, c.firstName, token);
+    }
+    return { ok: true };
+  }
+
+  async resetPassword(token: string, password: string) {
+    const r = await this.prisma.passwordReset.findUnique({ where: { tokenHash: hashToken(token) } });
+    if (!r || r.usedAt || r.expiresAt.getTime() < Date.now()) throw new BadRequestException("Lien invalide ou expiré");
+    const passwordHash = await bcrypt.hash(password, 12);
+    await this.prisma.$transaction([
+      this.prisma.customer.update({ where: { id: r.customerId }, data: { passwordHash } }),
+      this.prisma.passwordReset.deleteMany({ where: { customerId: r.customerId } }),
+    ]);
     return { ok: true };
   }
 

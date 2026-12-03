@@ -3,7 +3,7 @@ import { Throttle } from "@nestjs/throttler";
 import type { Request } from "express";
 import { UnauthorizedException } from "@nestjs/common";
 import { AccountService } from "./account.service";
-import { AddressDto, ChangePasswordDto, CustomerLoginDto, RegisterDto, UpdateProfileDto } from "./account.dto";
+import { AddressDto, ChangePasswordDto, CustomerLoginDto, ForgotPasswordDto, ResetPasswordDto, RegisterDto, UpdateProfileDto } from "./account.dto";
 
 type Req_ = Request & { customerId: string };
 
@@ -28,6 +28,12 @@ export class AccountController {
 
   @Post("login") @HttpCode(200) @Throttle({ default: { limit: 5, ttl: 60_000 } })
   login(@Body() dto: CustomerLoginDto) { return this.account.login(dto.identifier, dto.password); }
+
+  @Post("forgot") @HttpCode(200) @Throttle({ default: { limit: 3, ttl: 60_000 } })
+  forgot(@Body() dto: ForgotPasswordDto) { return this.account.forgotPassword(dto.email); }
+
+  @Post("reset") @HttpCode(200) @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  reset(@Body() dto: ResetPasswordDto) { return this.account.resetPassword(dto.token, dto.password); }
 
   @Get("me") @UseGuards(CustomerGuard)
   me(@Req() req: Req_) { return this.account.me(req.customerId); }

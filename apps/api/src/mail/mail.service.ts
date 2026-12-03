@@ -1,7 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { createTransport, type Transporter } from "nodemailer";
-import { backInStock, customerConfirmation, contactMessage, customerStatusUpdate, shopNewOrder, type Mail, type OrderDto, type Shop } from "./templates";
+import { backInStock, passwordReset, customerConfirmation, contactMessage, customerStatusUpdate, shopNewOrder, type Mail, type OrderDto, type Shop } from "./templates";
 
 @Injectable()
 export class MailService {
@@ -78,5 +78,10 @@ export class MailService {
   orderStatusChanged(order: OrderDto) {
     const mail = customerStatusUpdate(order, this.shop);
     if (mail) this.background([this.send(order.customer.email, mail)], `statut ${order.number}`);
+  }
+
+  passwordReset(to: string, firstName: string, token: string) {
+    const link = `${this.shop.webUrl}/compte/reinitialiser?token=${token}`;
+    this.background([this.send(to, passwordReset(link, firstName, this.shop))], "mot de passe oublié");
   }
 }

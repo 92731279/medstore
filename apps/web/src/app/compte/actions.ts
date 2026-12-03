@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
-  ApiError, customerAddAddress, customerDeleteAddress, customerLogin, customerPassword, customerRegister, customerUpdate, customerUpdateAddress,
+  ApiError, customerAddAddress, customerDeleteAddress, customerForgot, customerLogin, customerReset, customerPassword, customerRegister, customerUpdate, customerUpdateAddress,
 } from "@/lib/api";
 import { clearCustomerToken, requireCustomerToken, setCustomerToken } from "@/lib/session";
 import type { AddressInput } from "@/lib/types";
@@ -36,6 +36,24 @@ export async function loginAction(_p: AuthState, f: FormData): Promise<AuthState
     return { error: e instanceof ApiError && e.status === 401 ? "Identifiants invalides." : message(e), values: { identifier } };
   }
   redirect(safeNext(String(f.get("next") ?? "")));
+}
+
+export type ResetState = { status?: "sent" | "done"; error?: "mismatch" | "rate" | "down" | "bad" };
+const resetError = (e: unknown): ResetState["error"] => (e instanceof ApiError ? (e.status === 429 ? "rate" : e.status === 400 ? "bad" : "down") : "down");
+
+export async function forgotAction(_p: ResetState, f: FormData): Promise<ResetState> {
+  try { await customerForgot(String(f.get("email") ?? "").trim().toLowerCase()); return { status: "sent" }; }
+  catch (e) {
+    // 400 = e-mail mal formé : on ne distingue rien de plus pour ne rien révéler sur les comptes existants.
+    return { error: e instanceof ApiError && e.status === 429 ? "rate" : e instanceof ApiError && e.status === 400 ? "bad" : "down" };
+  }
+}
+
+export async function resetAction(_p: ResetState, f: FormData): Promise<ResetState> {
+  const password = String(f.get("password") ?? "");
+  if (password !== String(f.get("confirm") ?? "")) return { error: "mismatch" };
+  try { await customerReset(String(f.get("token") ?? ""), password); return { status: "done" }; }
+  catch (e) { return { error: resetError(e) }; }
 }
 
 export async function logoutAction() {

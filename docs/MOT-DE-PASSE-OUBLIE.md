@@ -20,3 +20,14 @@ Une nouvelle table est nécessaire : `npm run db:deploy -w apps/api` avec `DATAB
 
 ## Recherche instantanée
 `Ctrl + K` (ou `⌘ + K`) ouvre la fenêtre ; un clic sur la barre de recherche du haut aussi. Elle cherche dans les noms (français, anglais, arabe), marques et catégories, sans tenir compte des accents. Flèches ↑↓ + Entrée pour ouvrir, Échap pour fermer.
+
+## Important : Render gratuit bloque Gmail (SMTP)
+Depuis septembre 2025, Render gratuit bloque les ports SMTP (25, 465, 587) : Gmail donne « Connection timeout ». Solution : envoyer par l'API HTTPS de **Brevo** (gratuit, 300 e-mails/jour, sans nom de domaine).
+
+Sur Render → Environment :
+| Variable | Valeur |
+|---|---|
+| `BREVO_API_KEY` | la clé API Brevo (commence par `xkeysib-`) |
+| `BREVO_SENDER_EMAIL` | l'adresse expéditrice **vérifiée** dans Brevo (Senders) |
+
+`SMTP_USER` / `SMTP_PASS` ne servent plus qu'en local (ou si vous passez à une offre Render payante).
